@@ -15,7 +15,8 @@ import { livePool, shotCandidates, type LivePool } from './live.ts';
 
 const DATA = join(import.meta.dirname, '..', '..', 'data');
 const twinsFile = JSON.parse(readFileSync(join(DATA, 'twins.json'), 'utf8'));
-const model = buildModel(twinsFile.twins as Twin[]);
+// Same universe as today's candidates: no raydium-clmm (mostly spoofed copycat pools).
+const model = buildModel((twinsFile.twins as Twin[]).filter((t) => t.dex !== 'raydium-clmm'));
 console.log(`loaded ${model.twins.length} twins (built ${twinsFile.builtAt})`);
 
 const BAG_SOL = 25; // demo bag until the wallet is connected; the app can pass ?bag=
