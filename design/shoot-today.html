@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Longshot Today's Shot</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0E0F0C}
+a{color:#D4FF3A;text-decoration:none}a:hover{color:#E8FF8A}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0E0F0C; color: #F2F1EA; font-family: 'Space Grotesk', sans-serif; display: flex; flex-direction: column; overflow: hidden">
+<div style="flex-grow: 1; padding: 20px 20px 0; display: flex; flex-direction: column; gap: 14px">
+
+<div style="display: flex; align-items: center; justify-content: space-between">
+<h1 style="margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -0.02em">Shoot</h1>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #A3A596; border: 1px solid #2A2C25; border-radius: 12px; padding: 6px 10px">Streak 6 days</span>
+</div>
+
+<div role="tablist" aria-label="Shoot views" style="display: flex; background: #1A1B17; border-radius: 14px; padding: 4px">
+<a href="Shoot.dc.html" role="tab" aria-selected="true" style="flex: 1 1 0; text-align: center; padding: 9px 0; border-radius: 10px; background: #F2F1EA; color: #0E0F0C; font-size: 14px; font-weight: 700">Today</a>
+<a href="Twins.dc.html" role="tab" aria-selected="false" style="flex: 1 1 0; text-align: center; padding: 9px 0; border-radius: 10px; color: #A3A596; font-size: 14px">Twins</a>
+<a href="Ledger.dc.html" role="tab" aria-selected="false" style="flex: 1 1 0; text-align: center; padding: 9px 0; border-radius: 10px; color: #A3A596; font-size: 14px">My shots</a>
+</div>
+
+<div style="background: #1A1B17; border: 1px solid #2A2C25; border-radius: 24px; padding: 18px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center; gap: 12px">
+<span style="width: 44px; height: 44px; border-radius: 22px; background: #2A2C25; display: flex; align-items: center; justify-content: center; font-weight: 700; color: #D4FF3A">G</span>
+<div style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 18px; font-weight: 700">$GLINT</span>
+<span style="font-size: 12px; color: #A3A596">Raydium · pool age 3 days · Solana</span>
+</div>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #6CB8FF">+184%</span>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 64px; font-weight: 700; letter-spacing: -0.04em; color: #D4FF3A; line-height: 1">+2400</span>
+<span style="font-size: 13px; color: #A3A596">Fair odds of a 10× within 30 days</span>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div aria-hidden="true" style="display: flex; height: 12px; border-radius: 6px; overflow: hidden; gap: 2px">
+<span style="width: 4%; background: #D4FF3A"></span>
+<span style="width: 11%; background: #6CB8FF"></span>
+<span style="width: 24%; background: #5A5C52"></span>
+<span style="width: 61%; background: #FF8A5C"></span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; font-size: 11px; color: #A3A596">
+<span><b style="color: #F2F1EA; font-family: 'JetBrains Mono', monospace">4%</b><br>10×+</span>
+<span><b style="color: #F2F1EA; font-family: 'JetBrains Mono', monospace">11%</b><br>2–10×</span>
+<span><b style="color: #F2F1EA; font-family: 'JetBrains Mono', monospace">24%</b><br>flat</span>
+<span><b style="color: #F2F1EA; font-family: 'JetBrains Mono', monospace">61%</b><br>−80% or worse</span>
+</div>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{chips}}" as="c" hint-placeholder-count="4">
+<span style="font-size: 12px; padding: 6px 10px; border-radius: 10px; background: #0E0F0C; border: 1px solid #2A2C25">{{c.k}} <b style="font-family: 'JetBrains Mono', monospace">{{c.v}}</b></span>
+</sc-for>
+</div>
+
+<a href="Twins.dc.html" style="font-size: 13px; font-weight: 700">Priced from 212 historical twins →</a>
+</div>
+
+<div style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; border: 1px solid #2A2C25">
+<div style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 12px; color: #A3A596">Suggested stake (capped Kelly)</span>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 16px; font-weight: 700">0.08 SOL <span style="color: #A3A596; font-weight: 400; font-size: 12px">· 0.3% of bag</span></span>
+</div>
+<div style="display: flex; background: #1A1B17; border-radius: 10px; padding: 3px">
+<button type="button" onClick="{{setPaper}}" style="border: 0; border-radius: 8px; padding: 7px 10px; font-size: 12px; font-weight: 700; background: {{paperBg}}; color: {{paperFg}}">Paper</button>
+<button type="button" onClick="{{setLive}}" style="border: 0; border-radius: 8px; padding: 7px 10px; font-size: 12px; font-weight: 700; background: {{liveBg}}; color: {{liveFg}}">Live</button>
+</div>
+</div>
+
+<div style="display: flex; gap: 10px">
+<button type="button" style="width: 110px; height: 56px; border-radius: 18px; border: 1px solid #2A2C25; background: transparent; color: #F2F1EA; font-size: 16px; font-weight: 700">Pass</button>
+<button type="button" onClick="{{take}}" style="flex-grow: 1; height: 56px; border-radius: 18px; border: 0; background: #D4FF3A; color: #0E0F0C; font-size: 16px; font-weight: 700">{{takeLabel}}</button>
+</div>
+</div>
+
+<nav aria-label="Main" style="height: 84px; flex-shrink: 0; border-top: 1px solid #2A2C25; background: #0E0F0C; display: flex; align-items: center; justify-content: space-around; padding-bottom: 12px">
+<a href="Main.dc.html" style="width: 72px; display: flex; flex-direction: column; align-items: center; gap: 4px; color: #A3A596; font-size: 12px"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11l9-7 9 7v9H3z"></path></svg>Home</a>
+<button type="button" style="width: 72px; background: none; border: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; color: #A3A596; font-size: 12px"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 18l5-6 4 3 7-9"></path></svg>Market</button>
+<a href="Shoot.dc.html" style="width: 72px; display: flex; flex-direction: column; align-items: center; gap: 4px; color: #F2F1EA; font-size: 12px; font-weight: 700"><span style="width: 40px; height: 28px; border-radius: 14px; background: #D4FF3A; color: #0E0F0C; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="8"></circle><circle cx="12" cy="12" r="3"></circle></svg></span>Shoot</a>
+<button type="button" style="width: 72px; background: none; border: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; color: #A3A596; font-size: 12px"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="14" rx="3"></rect><path d="M16 13h2"></path></svg>Assets</button>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { live: false, taken: false }; }
+  renderVals() {
+    const live = this.state.live;
+    const on = ['#F2F1EA', '#0E0F0C'], off = ['transparent', '#A3A596'];
+    return {
+      chips: [
+        { k: 'Liquidity', v: '$84K' },
+        { k: 'Volume', v: '3.1× ↑' },
+        { k: 'Top 10 hold', v: '38%' },
+        { k: 'Traders', v: '2,140' },
+        { k: 'Buy/sell', v: '1.6' }
+      ],
+      paperBg: live ? off[0] : on[0], paperFg: live ? off[1] : on[1],
+      liveBg: live ? on[0] : off[0], liveFg: live ? on[1] : off[1],
+      setPaper: () => this.setState({ live: false }),
+      setLive: () => this.setState({ live: true }),
+      take: () => this.setState({ taken: !this.state.taken }),
+      takeLabel: this.state.taken ? 'Shot taken ✓' : (live ? 'Take it · Seed Vault' : 'Take the shot')
+    };
+  }
+}
+</script>
+</body>
+</html>
