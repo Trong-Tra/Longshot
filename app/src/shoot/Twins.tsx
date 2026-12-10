@@ -66,7 +66,7 @@ export function TwinsView({ poolAddress }: { poolAddress: string }) {
             </View>
             <Sparkline points={t.path.map((m) => Math.log10(Math.max(m, 0.01)))} width={64} height={26} color={t.hit10x ? C.accent : t.multiple >= 1 ? C.up : C.ghost} />
             <T mono bold size={14} color={t.hit10x ? C.accent : t.bucket === 'flat' ? C.muted : bucketColor[t.bucket]} style={{ width: 82, textAlign: 'right' }}>
-              {t.hit10x ? `10× d${Math.round(t.hitDay ?? 0)}` : t.dead && t.multiple < 0.2 ? 'dead' : fmtMultiple(t.multiple)}
+              {t.hit10x ? `10× d${Math.round(t.hitDay ?? 0)}` : t.multiple < 0.01 || (t.dead && t.multiple < 0.2) ? 'dead' : fmtMultiple(t.multiple)}
             </T>
           </Animated.View>
         ))}

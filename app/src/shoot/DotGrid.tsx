@@ -27,7 +27,7 @@ export function DotGrid({ probs, animate = true }: { probs: Probs; animate?: boo
   const counts = toHundred(probs);
   const dots: Bucket[] = ORDER.flatMap((b) => Array(counts[b]).fill(b));
   const gap = 4;
-  const size = w ? (w - gap * (COLS - 1)) / COLS : 0;
+  const size = w ? Math.floor((w - gap * (COLS - 1)) / COLS) : 0;
 
   return (
     <View style={{ gap: 10 }}>
@@ -47,7 +47,6 @@ export function DotGrid({ probs, animate = true }: { probs: Probs; animate?: boo
                 height: size,
                 borderRadius: size / 2,
                 backgroundColor: bucketColor[b],
-                opacity: b === 'flat' ? 0.55 : 1,
               }}
             />
           ))}
