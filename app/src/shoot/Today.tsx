@@ -1,13 +1,21 @@
 import { router } from 'expo-router';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
-import Animated, { Easing, Keyframe } from 'react-native-reanimated';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
-// Rubber stamp: comes in big and faint, slams down once, no bounce.
-const STAMP = new Keyframe({
-  0: { opacity: 0, transform: [{ scale: 2.4 }] },
-  100: { opacity: 1, transform: [{ scale: 1 }], easing: Easing.in(Easing.cubic) },
-}).duration(200);
+/** Rubber stamp: starts big and faint, slams down once, no bounce. */
+function StampIn({ decided }: { decided: 'take' | 'pass' }) {
+  const k = useSharedValue(0);
+  useEffect(() => {
+    k.value = withTiming(1, { duration: 200, easing: Easing.in(Easing.cubic) });
+  }, [k]);
+  const style = useAnimatedStyle(() => ({ opacity: k.value, transform: [{ scale: 2.4 - 1.4 * k.value }] }));
+  return (
+    <Animated.View pointerEvents="none" style={[{ position: 'absolute', top: 70, right: 10, zIndex: 10 }, style]}>
+      <Stamp label={decided === 'take' ? 'TAKEN' : 'PASSED'} color={decided === 'take' ? C.accent : C.down} side="right" />
+    </Animated.View>
+  );
+}
 import type { Deal, PoolOdds, Probs } from '@/api';
 import { PressScale, useCountUp } from '@/anim';
 import { decide, undo, useShots, type Shot } from '@/shots';
@@ -95,11 +103,7 @@ export function OddsCard({ odds, onTwins, decided }: { odds: PoolOdds; onTwins?:
         </Pressable>
       )}
 
-      {decided && (
-        <Animated.View entering={STAMP} pointerEvents="none" style={{ position: 'absolute', top: 70, right: 10 }}>
-          <Stamp label={decided === 'take' ? 'TAKEN' : 'PASSED'} color={decided === 'take' ? C.accent : C.down} side="right" />
-        </Animated.View>
-      )}
+      {decided && <StampIn decided={decided} />}
     </Card>
   );
 }
