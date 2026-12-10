@@ -1,7 +1,7 @@
 // Small, cheap animation helpers. Everything runs on the UI thread except CountUp (a short JS tween).
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Pressable, type PressableProps, type ViewStyle } from 'react-native';
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated';
+import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 
 /** Tweens a number from its previous value (or `from`) to `value`. */
 export function useCountUp(value: number, { from, duration = 700 }: { from?: number; duration?: number } = {}) {
@@ -26,25 +26,25 @@ export function useCountUp(value: number, { from, duration = 700 }: { from?: num
   return shown;
 }
 
-const APressable = Animated.createAnimatedComponent(Pressable);
-
-/** Pressable that dips slightly when pressed. */
+/** Button that dips slightly when pressed. The touch target is a plain Pressable over the scaling view. */
 export function PressScale({ children, style, ...rest }: PressableProps & { children: ReactNode; style?: ViewStyle | ViewStyle[] }) {
   const s = useSharedValue(1);
   const a = useAnimatedStyle(() => ({ transform: [{ scale: s.value }] }));
   return (
-    <APressable
-      {...rest}
-      onPressIn={(e) => {
-        s.value = withSpring(0.95, { damping: 20, stiffness: 400 });
-        rest.onPressIn?.(e);
-      }}
-      onPressOut={(e) => {
-        s.value = withSpring(1, { damping: 12, stiffness: 300 });
-        rest.onPressOut?.(e);
-      }}
-      style={[style, a]}>
+    <Animated.View style={[style, a]}>
       {children}
-    </APressable>
+      <Pressable
+        {...rest}
+        onPressIn={(e) => {
+          s.value = withTiming(0.96, { duration: 90 });
+          rest.onPressIn?.(e);
+        }}
+        onPressOut={(e) => {
+          s.value = withTiming(1, { duration: 160, easing: Easing.out(Easing.cubic) });
+          rest.onPressOut?.(e);
+        }}
+        style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
+      />
+    </Animated.View>
   );
 }
