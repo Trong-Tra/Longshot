@@ -56,7 +56,8 @@ app.get('/pool/:address/twins', async (c) => {
     hitShare: tw.filter((t) => t.outcome.hit10x).length / tw.length,
     hits: tw.filter((t) => t.outcome.hit10x).length,
     medianMultiple: [...tw.map((t) => t.outcome.multiple)].sort((a, b) => a - b)[tw.length >> 1],
-    paths: tw.slice(0, 30).map((t) => ({ multiple: t.outcome.multiple, hit10x: t.outcome.hit10x, path: t.outcome.path })),
+    // closest 40 plus every twin that hit, so the chart agrees with the hit count
+    paths: [...tw.slice(0, 40), ...tw.slice(40).filter((t) => t.outcome.hit10x)].map((t) => ({ multiple: t.outcome.multiple, hit10x: t.outcome.hit10x, path: t.outcome.path })),
     closest: tw.slice(0, 10).map((t) => ({
       name: t.name,
       createdAt: t.createdAt,
