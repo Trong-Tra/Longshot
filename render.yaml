@@ -1,0 +1,23 @@
+# Render blueprint for the Longshot API.
+# The CoinGecko key is NOT in this file: set COINGECKO_API_KEY in the Render dashboard (sync: false).
+services:
+  - type: web
+    name: longshot-api
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: cd server && npm ci
+    startCommand: cd server && node src/index.ts
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: COINGECKO_PLAN
+        value: pro
+      - key: COINGECKO_API_KEY
+        sync: false
+      # per-process CoinGecko call ceiling (the pipeline default of 300 is for offline runs)
+      - key: MAX_CALLS
+        value: "200000"
+      - key: CALLS_PER_MIN
+        value: "300"
