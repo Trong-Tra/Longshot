@@ -1,6 +1,7 @@
 // Small shared primitives: themed text, cards, pills, segmented control, states.
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { ActivityIndicator, Pressable, Text, View, type TextProps, type ViewStyle } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { C, F, R } from './theme';
 
 type TProps = TextProps & { mono?: boolean; bold?: boolean; size?: number; color?: string };
@@ -39,8 +40,26 @@ export function Segmented<K extends string>({
   value: K;
   onChange: (k: K) => void;
 }) {
+  const [w, setW] = useState(0);
+  const index = Math.max(0, options.findIndex((o) => o.key === value));
+  const seg = w ? (w - 8) / options.length : 0;
+  const pos = useSharedValue(index);
+  useEffect(() => {
+    pos.value = withSpring(index, { damping: 18, stiffness: 220 });
+  }, [index, pos]);
+  const pill = useAnimatedStyle(() => ({ transform: [{ translateX: pos.value * seg }] }));
+
   return (
-    <View accessibilityRole="tablist" style={{ flexDirection: 'row', backgroundColor: C.surface, borderRadius: 14, padding: 4 }}>
+    <View
+      accessibilityRole="tablist"
+      onLayout={(e) => setW(e.nativeEvent.layout.width)}
+      style={{ flexDirection: 'row', backgroundColor: C.surface, borderRadius: 14, padding: 4 }}>
+      {seg > 0 && (
+        <Animated.View
+          pointerEvents="none"
+          style={[{ position: 'absolute', top: 4, bottom: 4, left: 4, width: seg, borderRadius: 10, backgroundColor: C.text }, pill]}
+        />
+      )}
       {options.map((o) => {
         const on = o.key === value;
         return (
@@ -49,7 +68,7 @@ export function Segmented<K extends string>({
             accessibilityRole="tab"
             accessibilityState={{ selected: on }}
             onPress={() => onChange(o.key)}
-            style={{ flex: 1, minHeight: 40, justifyContent: 'center', borderRadius: 10, backgroundColor: on ? C.text : 'transparent' }}>
+            style={{ flex: 1, minHeight: 40, justifyContent: 'center' }}>
             <T size={14} bold={on} color={on ? C.bg : C.muted} style={{ textAlign: 'center' }}>
               {o.label}
             </T>
