@@ -19,9 +19,6 @@ export default function Market() {
         <T bold size={26} accessibilityRole="header" style={{ letterSpacing: -0.5 }}>
           Today's board
         </T>
-        <T mono size={12} color={C.muted}>
-          2–6d old · $10K+ liquidity · odds to hit 10× in 30d
-        </T>
 
         {board.error && <ErrorState message={board.error} onRetry={board.reload} />}
         {!board.data && !board.error && <Loading label="Pricing the board" />}
