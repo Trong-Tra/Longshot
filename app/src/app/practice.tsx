@@ -9,8 +9,8 @@ import { calibration, decidePractice, resetPractice, userForecast, useShots, typ
 import { C, fmtMultiple } from '@/theme';
 import { Button, Card, ErrorState, Loading, T, TokenAvatar } from '@/ui';
 import { useUserId } from '@/user';
+import { useBag } from '@/wallet';
 
-const BAG_SOL = 25;
 const fmtDay = (day: string) => new Date(`${day}T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
 
 function Reveal({ p, decision }: { p: PracticeShot; decision: Shot['decision'] }) {
@@ -54,6 +54,7 @@ export default function Practice() {
   const { data, error, reload } = useApi<PracticeShot[]>(user ? `/practice?user=${user}&days=30` : null);
   const shots = useShots();
   const [revealed, setRevealed] = useState<string | null>(null);
+  const BAG_SOL = useBag().sol;
 
   if (error) return <ErrorState message={error} onRetry={reload} />;
   if (!data) return <Loading label="Loading past days" />;
@@ -110,7 +111,7 @@ export default function Practice() {
             <T size={12} color={C.muted}>
               Priced from {current.twinCount} twins known on that day (no peeking at the future). Suggested stake{' '}
               <T mono bold size={12}>
-                {current.stakeFraction > 0 ? `${(current.stakeFraction * BAG_SOL).toFixed(2)} SOL` : '0 SOL'}
+                {current.stakeFraction > 0 ? `${+(current.stakeFraction * BAG_SOL).toFixed(4)} SOL` : '0 SOL'}
               </T>
               .
             </T>

@@ -38,6 +38,7 @@ export default function RootLayout() {
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="pool/[address]" options={{ title: 'Odds' }} />
         <Stack.Screen name="practice" options={{ title: 'Practice' }} />
+        <Stack.Screen name="wallet" options={{ title: 'Wallet', presentation: 'modal' }} />
       </Stack>
     </SafeAreaProvider>
   );

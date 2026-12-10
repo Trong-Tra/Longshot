@@ -8,14 +8,16 @@ import { IconBell, IconProfile, IconSearch, Logo, Sparkline } from '@/icons';
 import { C, changeColor, F, fmtOdds, fmtPct, fmtUsd } from '@/theme';
 import { ErrorState, Loading, T } from '@/ui';
 import { useUserId } from '@/user';
+import { useWallet } from '@/wallet';
 
 const GLYPH: Record<string, string> = { BTC: '₿', ETH: 'Ξ', SOL: '◎', USDT: '$' };
 
-function RoundButton({ label, children, dot }: { label: string; children: React.ReactNode; dot?: boolean }) {
+function RoundButton({ label, children, dot, onPress }: { label: string; children: React.ReactNode; dot?: boolean; onPress?: () => void }) {
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
+      onPress={onPress}
       style={{ width: 44, height: 44, borderRadius: 22, borderWidth: 1, borderColor: C.border, backgroundColor: C.surface, alignItems: 'center', justifyContent: 'center' }}>
       {children}
       {dot && <View style={{ position: 'absolute', top: 10, right: 11, width: 8, height: 8, borderRadius: 4, backgroundColor: C.accent }} />}
@@ -86,6 +88,7 @@ function InsightsCard({ deal }: { deal?: Deal }) {
 export default function Home() {
   const market = useApi<MarketRow[]>('/market');
   const user = useUserId();
+  const wallet = useWallet();
   const today = useApi<Deal>(user ? `/deal?user=${user}` : null);
   const [query, setQuery] = useState('');
   const [submitted, setSubmitted] = useState('');
@@ -107,7 +110,7 @@ export default function Home() {
           />
         }>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <RoundButton label="Profile">
+          <RoundButton label="Wallet" onPress={() => router.push('/wallet')}>
             <IconProfile />
           </RoundButton>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
@@ -184,18 +187,32 @@ export default function Home() {
           </View>
         )}
 
-        <View style={{ gap: 4 }}>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.push(wallet.address ? '/assets' : '/wallet')}
+          style={{ gap: 4 }}>
           <T size={14} color={C.muted}>
             Wallet value (USD)
           </T>
-          {/* Wallet balance arrives with MWA connect (build step 5). */}
-          <T mono bold size={38} style={{ letterSpacing: -1 }}>
-            —
-          </T>
-          <T size={13} color={C.muted}>
-            Connect a wallet to see your bag
-          </T>
-        </View>
+          {wallet.data ? (
+            <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 12 }}>
+              <T mono bold size={38} style={{ letterSpacing: -1 }}>
+                {fmtUsd(wallet.data.totalUsd)}
+              </T>
+              <T mono size={14} color={changeColor(wallet.data.change24h)}>
+                {fmtPct(wallet.data.change24h, 2)}
+              </T>
+            </View>
+          ) : wallet.address ? (
+            <T mono bold size={38} color={C.muted}>
+              ···
+            </T>
+          ) : (
+            <T bold size={17} color={C.accent} style={{ paddingVertical: 8 }}>
+              Import your wallet →
+            </T>
+          )}
+        </Pressable>
 
         <InsightsCard deal={today.data} />
 

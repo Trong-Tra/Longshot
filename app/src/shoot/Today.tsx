@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import type { Deal, PoolOdds, Probs } from '@/api';
 import { decide, undo, useShots, type Shot } from '@/shots';
+import { useBag } from '@/wallet';
 import { bucketColor, C, changeColor, fmtOdds, fmtPct } from '@/theme';
 import { Button, Card, T, TokenAvatar } from '@/ui';
 
@@ -115,7 +116,9 @@ export function OddsCard({ odds, onTwins, dealtOdds }: { odds: PoolOdds; onTwins
   );
 }
 
-export function StakeRow({ sol, fraction, mode, setMode }: { sol: number; fraction: number; mode: Shot['mode']; setMode: (m: Shot['mode']) => void }) {
+export function StakeRow({ fraction, mode, setMode }: { fraction: number; mode: Shot['mode']; setMode: (m: Shot['mode']) => void }) {
+  const bag = useBag();
+  const sol = +(fraction * bag.sol).toFixed(bag.sol < 1 ? 4 : 3);
   return (
     <View style={{ gap: 8 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 14, borderRadius: 16, borderWidth: 1, borderColor: C.border }}>
@@ -126,7 +129,7 @@ export function StakeRow({ sol, fraction, mode, setMode }: { sol: number; fracti
           <T mono bold size={16}>
             {sol > 0 ? `${sol} SOL` : '0 SOL'}{' '}
             <T size={12} color={C.muted}>
-              {sol > 0 ? `· ${(fraction * 100).toFixed(1)}% of bag` : '· the twins say no edge'}
+              {sol > 0 ? `· ${(fraction * 100).toFixed(1)}% of ${bag.demo ? 'demo bag' : 'your bag'}` : '· the twins say no edge'}
             </T>
           </T>
         </View>
@@ -191,17 +194,19 @@ export function DecisionButtons({
 export function ShotPanel({ day, odds, dealtOdds, onTwins }: { day: string; odds: PoolOdds; dealtOdds?: number; onTwins?: () => void }) {
   const [mode, setMode] = useState<Shot['mode']>('paper');
   const shots = useShots();
+  const bag = useBag();
   const id = `${day}:${odds.pool.address}`;
+  const sized = { ...odds, stake: { ...odds.stake, sol: +(odds.stake.fraction * bag.sol).toFixed(4), bagSol: bag.sol } };
   const decided = shots.find((s) => s.id === id);
   return (
     <View style={{ gap: 14 }}>
       <OddsCard odds={odds} dealtOdds={dealtOdds} onTwins={onTwins} />
-      <StakeRow sol={odds.stake.sol} fraction={odds.stake.fraction} mode={mode} setMode={setMode} />
+      <StakeRow fraction={odds.stake.fraction} mode={mode} setMode={setMode} />
       <DecisionButtons
         decided={decided?.decision}
         mode={mode}
-        onPass={() => decide(day, odds, 'pass', 'paper')}
-        onTake={() => decide(day, odds, 'take', 'paper')}
+        onPass={() => decide(day, sized, 'pass', 'paper')}
+        onTake={() => decide(day, sized, 'take', 'paper')}
         onUndo={() => undo(id)}
       />
       <T size={11} color={C.muted} style={{ textAlign: 'center' }}>
