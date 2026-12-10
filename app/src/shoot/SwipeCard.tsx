@@ -2,7 +2,7 @@
 import { useImperativeHandle, type ReactNode, type Ref } from 'react';
 import { useWindowDimensions, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
-import Animated, { Extrapolation, interpolate, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, Extrapolation, interpolate, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { C } from '@/theme';
 import { T } from '@/ui';
@@ -51,7 +51,7 @@ export function SwipeCard({
     // come back from below, the decision stamp is drawn by the parent
     x.value = 0;
     enter.value = 0;
-    enter.value = withSpring(1, { damping: 14, stiffness: 160 });
+    enter.value = withTiming(1, { duration: 320, easing: Easing.out(Easing.cubic) });
   };
 
   const flingTo = (d: 'take' | 'pass') => {
@@ -75,7 +75,7 @@ export function SwipeCard({
       'worklet';
       if (x.value > THRESHOLD || e.velocityX > 900) flingTo('take');
       else if (x.value < -THRESHOLD || e.velocityX < -900) flingTo('pass');
-      else x.value = withSpring(0, { damping: 15, stiffness: 180 });
+      else x.value = withTiming(0, { duration: 200, easing: Easing.out(Easing.cubic) });
     },
   });
 

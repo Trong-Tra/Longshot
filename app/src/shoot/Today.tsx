@@ -1,7 +1,13 @@
 import { router } from 'expo-router';
 import { useRef, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
-import Animated, { ZoomIn } from 'react-native-reanimated';
+import Animated, { Easing, Keyframe } from 'react-native-reanimated';
+
+// Rubber stamp: comes in big and faint, slams down once, no bounce.
+const STAMP = new Keyframe({
+  0: { opacity: 0, transform: [{ scale: 2.4 }] },
+  100: { opacity: 1, transform: [{ scale: 1 }], easing: Easing.in(Easing.cubic) },
+}).duration(200);
 import type { Deal, PoolOdds, Probs } from '@/api';
 import { PressScale, useCountUp } from '@/anim';
 import { decide, undo, useShots, type Shot } from '@/shots';
@@ -90,7 +96,7 @@ export function OddsCard({ odds, onTwins, decided }: { odds: PoolOdds; onTwins?:
       )}
 
       {decided && (
-        <Animated.View entering={ZoomIn.springify().damping(12)} pointerEvents="none" style={{ position: 'absolute', top: 70, right: 10 }}>
+        <Animated.View entering={STAMP} pointerEvents="none" style={{ position: 'absolute', top: 70, right: 10 }}>
           <Stamp label={decided === 'take' ? 'TAKEN' : 'PASSED'} color={decided === 'take' ? C.accent : C.down} side="right" />
         </Animated.View>
       )}

@@ -1,7 +1,7 @@
 // Small shared primitives: themed text, cards, pills, segmented control, states.
 import { useEffect, useState, type ReactNode } from 'react';
 import { ActivityIndicator, Pressable, Text, View, type TextProps, type ViewStyle } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { C, F, R } from './theme';
 
 type TProps = TextProps & { mono?: boolean; bold?: boolean; size?: number; color?: string };
@@ -45,7 +45,7 @@ export function Segmented<K extends string>({
   const seg = w ? (w - 8) / options.length : 0;
   const pos = useSharedValue(index);
   useEffect(() => {
-    pos.value = withSpring(index, { damping: 18, stiffness: 220 });
+    pos.value = withTiming(index, { duration: 220, easing: Easing.out(Easing.cubic) });
   }, [index, pos]);
   const pill = useAnimatedStyle(() => ({ transform: [{ translateX: pos.value * seg }] }));
 
