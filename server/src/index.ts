@@ -6,6 +6,7 @@
 //   GET /pool/:address/odds       price any Solana pool
 //   GET /pool/:address/twins      twins for the Twins tab (paths + closest list)
 //   GET /market                   majors for the Home list
+//   GET /wallet/:address          watch-only wallet: balances (Solana RPC) priced with CoinGecko
 //   GET /health
 import { serve } from '@hono/node-server';
 import { Hono } from 'hono';
@@ -15,6 +16,7 @@ import { deal, getBoard } from './board.ts';
 import { livePool, searchPools } from './live.ts';
 import { BAG_SOL, model, modelBuiltAt, odds, strip } from './model.ts';
 import { practice } from './practice.ts';
+import { isAddress, wallet } from './wallet.ts';
 
 const app = new Hono();
 app.use('*', cors());
@@ -63,6 +65,12 @@ app.get('/pool/:address/twins', async (c) => {
       dead: t.outcome.dead,
     })),
   });
+});
+
+app.get('/wallet/:address', async (c) => {
+  const address = c.req.param('address');
+  if (!isAddress(address)) return c.json({ error: 'not a Solana address' }, 400);
+  return c.json(await wallet(address));
 });
 
 app.get('/market', async (c) => {
