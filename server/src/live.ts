@@ -106,3 +106,37 @@ export async function shotCandidates(): Promise<string[]> {
   }
   return [...new Set(out)];
 }
+
+const BASE58 = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+
+/** Search by pool address, token address, or name/symbol. Returns SOL-quoted pools, busiest first. */
+export async function searchPools(q: string) {
+  const query = q.trim();
+  if (!query) return [];
+  let list: any[] = [];
+  if (BASE58.test(query)) {
+    try {
+      const pool = await cg(`/onchain/networks/solana/pools/${query}`, {}, { ttlMs: 10 * MIN });
+      list = [pool.data];
+    } catch {
+      const r = await cg(`/onchain/networks/solana/tokens/${query}/pools`, { page: 1 }, { ttlMs: 10 * MIN });
+      list = r.data ?? [];
+    }
+  } else {
+    const r = await cg('/onchain/search/pools', { query, network: 'solana', page: 1 }, { ttlMs: 10 * MIN });
+    list = r.data ?? [];
+  }
+  const now = Date.now();
+  return list
+    .filter((p) => p?.relationships?.quote_token?.data?.id === `solana_${WSOL}`)
+    .map((p) => ({
+      address: p.attributes.address,
+      name: p.attributes.name,
+      dex: p.relationships?.dex?.data?.id ?? '?',
+      ageDays: +((now - Date.parse(p.attributes.pool_created_at)) / 86_400_000).toFixed(1),
+      reserveUsd: Number(p.attributes.reserve_in_usd ?? 0),
+      volume24h: Number(p.attributes.volume_usd?.h24 ?? 0),
+    }))
+    .sort((a, b) => b.volume24h - a.volume24h)
+    .slice(0, 15);
+}
