@@ -3,11 +3,12 @@ import { useState } from 'react';
 import { RefreshControl, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { useApi, type Today } from '@/api';
+import { useApi, type Deal } from '@/api';
 import { MyShotsView } from '@/shoot/MyShots';
 import { TodayView } from '@/shoot/Today';
 import { TwinsView } from '@/shoot/Twins';
 import { streak, useShots } from '@/shots';
+import { useUserId } from '@/user';
 import { C } from '@/theme';
 import { ErrorState, Loading, Segmented, T } from '@/ui';
 
@@ -16,7 +17,8 @@ type Seg = 'today' | 'twins' | 'mine';
 export default function Shoot() {
   const params = useLocalSearchParams<{ seg?: Seg }>();
   const [seg, setSeg] = useState<Seg>(params.seg === 'twins' || params.seg === 'mine' ? params.seg : 'today');
-  const today = useApi<Today>('/today');
+  const user = useUserId();
+  const today = useApi<Deal>(user ? `/deal?user=${user}` : null);
   const shots = useShots();
   const days = streak(shots);
 
@@ -51,11 +53,11 @@ export default function Shoot() {
         ) : today.error ? (
           <ErrorState message={today.error} onRetry={today.reload} />
         ) : !today.data ? (
-          <Loading label="Pricing today's shot" />
+          <Loading label="Dealing your shot" />
         ) : seg === 'today' ? (
-          <TodayView day={today.data.day} odds={today.data.shot} onTwins={() => setSeg('twins')} />
+          <TodayView deal={today.data} onTwins={() => setSeg('twins')} />
         ) : (
-          <TwinsView poolAddress={today.data.shot.pool.address} />
+          <TwinsView poolAddress={today.data.dealt.pool.address} />
         )}
       </ScrollView>
     </SafeAreaView>

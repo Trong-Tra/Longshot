@@ -30,14 +30,14 @@ export function TwinsView({ poolAddress }: { poolAddress: string }) {
         <Label>Closest twins</Label>
         {data.closest.map((t, i) => (
           <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44, borderBottomWidth: 1, borderBottomColor: C.border }}>
-            <T mono bold size={14} numberOfLines={1} style={{ width: 96 }}>
+            <T mono bold size={14} numberOfLines={1} style={{ width: 110 }}>
               ${t.name}
             </T>
             <T size={12} color={C.muted} style={{ flex: 1 }}>
               {month(t.createdAt)} · match {t.match}%
             </T>
-            <T mono bold size={14} color={bucketColor[t.bucket]}>
-              {t.dead && t.multiple < 0.2 ? 'Dead' : fmtMultiple(t.multiple)}
+            <T mono bold size={14} color={t.hit10x ? C.accent : t.bucket === 'flat' ? C.muted : bucketColor[t.bucket]}>
+              {t.hit10x ? `Hit 10× · d${Math.round(t.hitDay ?? 0)}` : t.dead && t.multiple < 0.2 ? 'Dead' : fmtMultiple(t.multiple)}
             </T>
           </View>
         ))}
