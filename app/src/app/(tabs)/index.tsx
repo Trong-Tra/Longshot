@@ -3,10 +3,11 @@ import { useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { useApi, type MarketRow, type Today } from '@/api';
+import { useApi, type Deal, type MarketRow, type SearchResult } from '@/api';
 import { IconBell, IconProfile, IconSearch, Logo, Sparkline } from '@/icons';
 import { C, changeColor, F, fmtOdds, fmtPct, fmtUsd } from '@/theme';
 import { ErrorState, Loading, T } from '@/ui';
+import { useUserId } from '@/user';
 
 const GLYPH: Record<string, string> = { BTC: '₿', ETH: 'Ξ', SOL: '◎', USDT: '$' };
 
@@ -22,10 +23,9 @@ function RoundButton({ label, children, dot }: { label: string; children: React.
   );
 }
 
-function InsightsCard({ today }: { today?: Today }) {
+function InsightsCard({ deal }: { deal?: Deal }) {
   const [tab, setTab] = useState<'insights' | 'highlight'>('insights');
-  const shot = today?.shot;
-  const priced = today ? today.alsoPriced.length + 1 : 0;
+  const shot = deal ? (deal.now ?? deal.dealt) : undefined;
   return (
     <View>
       <View style={{ flexDirection: 'row', gap: 4 }}>
@@ -45,29 +45,29 @@ function InsightsCard({ today }: { today?: Today }) {
       <View style={{ backgroundColor: C.surface, borderRadius: 18, borderTopLeftRadius: 0, padding: 16, flexDirection: 'row', gap: 14 }}>
         <View style={{ flex: 1, gap: 10 }}>
           <T size={12} color={C.muted} style={{ textTransform: 'uppercase', letterSpacing: 1 }}>
-            {tab === 'insights' ? 'Long tail pulse · today' : "Today's longshot"}
+            {tab === 'insights' ? 'Long tail pulse · today' : 'Your shot today'}
           </T>
           {tab === 'insights' ? (
             <T style={{ lineHeight: 20 }}>
-              {today ? `${priced} young Solana pools priced against their twins. One made the cut.` : 'Pricing the long tail…'}
+              {deal ? `${deal.boardSize} young Solana pools priced against their twins today. One is dealt to you.` : 'Pricing the long tail…'}
             </T>
           ) : (
             <T style={{ lineHeight: 20 }}>
               {shot
-                ? `${shot.pool.symbol}: ${Math.round(shot.pTenX * 100)}% of its ${shot.twinCount} twins went 10×. Fair odds ${fmtOdds(shot.fairOdds)}.`
+                ? `${shot.pool.symbol}: ${Math.round(shot.pTenX * 100)}% of its ${shot.twinCount} twins hit 10×. Fair odds ${fmtOdds(shot.fairOdds)}.`
                 : '—'}
             </T>
           )}
           <Pressable accessibilityRole="link" onPress={() => router.navigate('/shoot')} style={{ minHeight: 44, justifyContent: 'center' }}>
             <T bold size={14} color={C.accent}>
-              See today's shot →
+              See your shot →
             </T>
           </Pressable>
         </View>
         {shot && (
           <View style={{ width: 118, backgroundColor: C.bg, borderRadius: 12, padding: 10, gap: 6 }}>
             <T size={11} color={C.muted}>
-              Today's shot
+              Your shot
             </T>
             <T mono bold size={13}>
               ${shot.pool.symbol}
@@ -85,7 +85,11 @@ function InsightsCard({ today }: { today?: Today }) {
 
 export default function Home() {
   const market = useApi<MarketRow[]>('/market');
-  const today = useApi<Today>('/today');
+  const user = useUserId();
+  const today = useApi<Deal>(user ? `/deal?user=${user}` : null);
+  const [query, setQuery] = useState('');
+  const [submitted, setSubmitted] = useState('');
+  const search = useApi<SearchResult[]>(submitted ? `/search?q=${encodeURIComponent(submitted)}` : null);
   const [filter, setFilter] = useState<'pinned' | 'all'>('all');
 
   return (
@@ -123,9 +127,62 @@ export default function Home() {
             placeholder="Search tokens, pools, contracts"
             placeholderTextColor={C.muted}
             accessibilityLabel="Search"
+            value={query}
+            onChangeText={(t) => {
+              setQuery(t);
+              if (!t) setSubmitted('');
+            }}
+            onSubmitEditing={() => setSubmitted(query.trim())}
+            returnKeyType="search"
+            autoCapitalize="none"
+            autoCorrect={false}
             style={{ flex: 1, color: C.text, fontFamily: F.ui, fontSize: 15 }}
           />
+          {!!query && (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Clear search"
+              onPress={() => {
+                setQuery('');
+                setSubmitted('');
+              }}
+              style={{ minWidth: 32, minHeight: 32, alignItems: 'center', justifyContent: 'center' }}>
+              <T color={C.muted}>✕</T>
+            </Pressable>
+          )}
         </View>
+
+        {!!submitted && (
+          <View style={{ backgroundColor: C.surface, borderRadius: 18, padding: 6 }}>
+            {search.loading && <Loading label="Searching" />}
+            {search.error && <ErrorState message={search.error} onRetry={search.reload} />}
+            {search.data?.length === 0 && (
+              <T color={C.muted} size={13} style={{ padding: 12 }}>
+                No SOL pools found for “{submitted}”.
+              </T>
+            )}
+            {search.data?.map((r) => (
+              <Pressable
+                key={r.address}
+                accessibilityRole="button"
+                onPress={() => router.push(`/pool/${r.address}`)}
+                style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 52, paddingHorizontal: 10, opacity: pressed ? 0.6 : 1 })}>
+                <View style={{ flex: 1 }}>
+                  <T bold numberOfLines={1}>
+                    {r.name}
+                  </T>
+                  <T size={12} color={C.muted}>
+                    {r.dex} · {r.ageDays < 1 ? `${Math.round(r.ageDays * 24)}h` : `${Math.round(r.ageDays)}d`} old · liq $
+                    {Math.round(r.reserveUsd).toLocaleString('en-US')}
+                  </T>
+                </View>
+                <T bold size={13} color={C.accent}>
+                  Price it →
+                </T>
+              </Pressable>
+            ))}
+          </View>
+        )}
 
         <View style={{ gap: 4 }}>
           <T size={14} color={C.muted}>
@@ -140,7 +197,7 @@ export default function Home() {
           </T>
         </View>
 
-        <InsightsCard today={today.data} />
+        <InsightsCard deal={today.data} />
 
         <View style={{ gap: 6 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
