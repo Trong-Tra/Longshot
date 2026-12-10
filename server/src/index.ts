@@ -53,6 +53,9 @@ app.get('/pool/:address/twins', async (c) => {
     twinCount: o.twinCount,
     probs: o.probs,
     deadShare: tw.filter((t) => t.outcome.dead).length / tw.length,
+    hitShare: tw.filter((t) => t.outcome.hit10x).length / tw.length,
+    hits: tw.filter((t) => t.outcome.hit10x).length,
+    medianMultiple: [...tw.map((t) => t.outcome.multiple)].sort((a, b) => a - b)[tw.length >> 1],
     paths: tw.slice(0, 30).map((t) => ({ multiple: t.outcome.multiple, hit10x: t.outcome.hit10x, path: t.outcome.path })),
     closest: tw.slice(0, 10).map((t) => ({
       name: t.name,
@@ -63,6 +66,7 @@ app.get('/pool/:address/twins', async (c) => {
       hitDay: t.outcome.hitDay,
       bucket: t.outcome.bucket,
       dead: t.outcome.dead,
+      path: t.outcome.path,
     })),
   });
 });
