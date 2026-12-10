@@ -4,26 +4,13 @@ import { Pressable, RefreshControl, ScrollView, TextInput, View } from 'react-na
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useApi, type Deal, type MarketRow, type SearchResult } from '@/api';
-import { IconBell, IconProfile, IconSearch, Logo, Sparkline } from '@/icons';
+import { IconSearch, Sparkline } from '@/icons';
 import { C, changeColor, F, fmtOdds, fmtPct, fmtUsd } from '@/theme';
 import { ErrorState, Loading, T } from '@/ui';
 import { useUserId } from '@/user';
 import { useWallet } from '@/wallet';
 
 const GLYPH: Record<string, string> = { BTC: '₿', ETH: 'Ξ', SOL: '◎', USDT: '$' };
-
-function RoundButton({ label, children, dot, onPress }: { label: string; children: React.ReactNode; dot?: boolean; onPress?: () => void }) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      onPress={onPress}
-      style={{ width: 44, height: 44, borderRadius: 22, borderWidth: 1, borderColor: C.border, backgroundColor: C.surface, alignItems: 'center', justifyContent: 'center' }}>
-      {children}
-      {dot && <View style={{ position: 'absolute', top: 10, right: 11, width: 8, height: 8, borderRadius: 4, backgroundColor: C.accent }} />}
-    </Pressable>
-  );
-}
 
 function InsightsCard({ deal }: { deal?: Deal }) {
   const [tab, setTab] = useState<'insights' | 'highlight'>('insights');
@@ -96,7 +83,7 @@ export default function Home() {
   const [filter, setFilter] = useState<'pinned' | 'all'>('all');
 
   return (
-    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: C.bg }}>
+    <SafeAreaView edges={[]} style={{ flex: 1, backgroundColor: C.bg }}>
       <ScrollView
         contentContainerStyle={{ padding: 20, gap: 18 }}
         refreshControl={
@@ -109,21 +96,6 @@ export default function Home() {
             }}
           />
         }>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <RoundButton label="Wallet" onPress={() => router.push('/wallet')}>
-            <IconProfile />
-          </RoundButton>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            <Logo />
-            <T bold size={20} style={{ letterSpacing: -0.4 }}>
-              Longshot
-            </T>
-          </View>
-          <RoundButton label="Notifications" dot>
-            <IconBell />
-          </RoundButton>
-        </View>
-
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, height: 48, paddingHorizontal: 16, borderRadius: 24, backgroundColor: C.surface, borderWidth: 1, borderColor: C.border }}>
           <IconSearch />
           <TextInput

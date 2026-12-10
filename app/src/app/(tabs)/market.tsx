@@ -12,16 +12,15 @@ export default function Market() {
   const entries = board.data?.entries ?? [];
 
   return (
-    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: C.bg }}>
+    <SafeAreaView edges={[]} style={{ flex: 1, backgroundColor: C.bg }}>
       <ScrollView
         contentContainerStyle={{ padding: 20, gap: 14 }}
         refreshControl={<RefreshControl tintColor={C.accent} refreshing={false} onRefresh={board.reload} />}>
         <T bold size={26} accessibilityRole="header" style={{ letterSpacing: -0.5 }}>
           Today's board
         </T>
-        <T size={13} color={C.muted} style={{ lineHeight: 18 }}>
-          Young Solana pools (2–6 days old, $10K+ liquidity) priced against their twins. Odds are for hitting 10× within
-          30 days. A price, not a pick.
+        <T mono size={12} color={C.muted}>
+          2–6d old · $10K+ liquidity · odds to hit 10× in 30d
         </T>
 
         {board.error && <ErrorState message={board.error} onRetry={board.reload} />}

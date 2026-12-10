@@ -12,7 +12,7 @@ export default function Assets() {
   const w = useWallet();
 
   return (
-    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: C.bg }}>
+    <SafeAreaView edges={[]} style={{ flex: 1, backgroundColor: C.bg }}>
       <ScrollView
         contentContainerStyle={{ padding: 20, gap: 16 }}
         refreshControl={<RefreshControl tintColor={C.accent} refreshing={false} onRefresh={w.reload} />}>

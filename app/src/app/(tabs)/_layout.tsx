@@ -3,6 +3,7 @@ import type { ComponentProps } from 'react';
 import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { AppHeader } from '@/AppHeader';
 import { IconAssets, IconHome, IconMarket, IconShoot } from '@/icons';
 import { C } from '@/theme';
 import { T } from '@/ui';
@@ -62,10 +63,13 @@ function TabBar({ state, navigateToTab }: BottomTabBarProps) {
 
 export default function TabsLayout() {
   return (
+    <View style={{ flex: 1, backgroundColor: C.bg }}>
+    <AppHeader />
     <Tabs tabBar={(props) => <TabBar {...props} />} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: C.bg } }}>
       {TABS.map((t) => (
         <Tabs.Screen key={t.name} name={t.name} options={{ title: t.label }} />
       ))}
     </Tabs>
+    </View>
   );
 }

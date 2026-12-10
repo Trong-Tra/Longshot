@@ -23,7 +23,7 @@ export default function Shoot() {
   const days = streak(shots);
 
   return (
-    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: C.bg }}>
+    <SafeAreaView edges={[]} style={{ flex: 1, backgroundColor: C.bg }}>
       <ScrollView
         contentContainerStyle={{ padding: 20, gap: 14 }}
         refreshControl={<RefreshControl tintColor={C.accent} refreshing={false} onRefresh={today.reload} />}>
