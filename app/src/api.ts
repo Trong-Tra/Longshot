@@ -74,6 +74,9 @@ export type Twins = {
   twinCount: number;
   probs: Probs;
   deadShare: number;
+  hitShare: number;
+  hits: number;
+  medianMultiple: number;
   paths: { multiple: number; hit10x: boolean; path: number[] }[];
   closest: {
     name: string;
@@ -84,6 +87,7 @@ export type Twins = {
     hitDay: number | null;
     bucket: Bucket;
     dead: boolean;
+    path: number[];
   }[];
 };
 
