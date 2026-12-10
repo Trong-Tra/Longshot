@@ -1,8 +1,11 @@
-// Longshot server client. Set EXPO_PUBLIC_API_URL (e.g. http://192.168.1.20:8788 on a phone,
-// http://10.0.2.2:8788 on the Android emulator). The CoinGecko key lives on the server only.
+// Longshot server client. The CoinGecko key lives on the server only.
+// API_URL: EXPO_PUBLIC_API_URL if set (e.g. the Render URL), otherwise the machine serving the dev bundle on :8788,
+// so the emulator and a phone on the same Wi-Fi both work without hard-coding an IP.
+import Constants from 'expo-constants';
 import { useCallback, useEffect, useState } from 'react';
 
-export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://10.0.2.2:8788';
+const devHost = Constants.expoConfig?.hostUri?.split(':')[0];
+export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? (devHost ? `http://${devHost}:8788` : 'http://10.0.2.2:8788');
 
 export type Bucket = '10x+' | '2-10x' | 'flat' | 'rekt';
 export type Probs = Record<Bucket, number>;
@@ -29,17 +32,59 @@ export type PoolOdds = {
   medianMultiple: number;
   stake: { fraction: number; sol: number; bagSol: number };
   calibratedForAge: boolean;
+  pricedAt: string;
 };
 
-export type Today = { day: string; shot: PoolOdds; alsoPriced: { address: string; symbol: string; fairOdds: number }[] };
+/** Your personal shot for today: odds when dealt, and odds right now. */
+export type Deal = { day: string; boardSize: number; dealt: PoolOdds; now: PoolOdds | null };
+
+export type Board = { day: string; builtAt: string; entries: PoolOdds[] };
+
+export type Outcome = {
+  multiple: number;
+  peakMultiple: number;
+  hit10x: boolean;
+  hitDay: number | null;
+  realized: number;
+  bucket: Bucket;
+  dead: boolean;
+  path: number[];
+};
+
+export type PracticeShot = {
+  id: string;
+  day: string;
+  boardSize: number;
+  address: string;
+  symbol: string;
+  createdAt: string;
+  fairOdds: number;
+  pTenX: number;
+  probs: Probs;
+  stakeFraction: number;
+  twinCount: number;
+  baseRate: number;
+  outcome: Outcome;
+};
+
+export type SearchResult = { address: string; name: string; dex: string; ageDays: number; reserveUsd: number; volume24h: number };
 
 export type Twins = {
   symbol: string;
   twinCount: number;
   probs: Probs;
   deadShare: number;
-  paths: { multiple: number; path: number[] }[];
-  closest: { name: string; createdAt: string; match: number; multiple: number; bucket: Bucket; dead: boolean }[];
+  paths: { multiple: number; hit10x: boolean; path: number[] }[];
+  closest: {
+    name: string;
+    createdAt: string;
+    match: number;
+    multiple: number;
+    hit10x: boolean;
+    hitDay: number | null;
+    bucket: Bucket;
+    dead: boolean;
+  }[];
 };
 
 export type MarketRow = {
