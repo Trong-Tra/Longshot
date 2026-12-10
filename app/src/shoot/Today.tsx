@@ -1,216 +1,201 @@
-import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { router } from 'expo-router';
+import { useRef, useState } from 'react';
+import { Pressable, ScrollView, View } from 'react-native';
+import Animated, { ZoomIn } from 'react-native-reanimated';
 import type { Deal, PoolOdds, Probs } from '@/api';
+import { PressScale, useCountUp } from '@/anim';
 import { decide, undo, useShots, type Shot } from '@/shots';
-import { useBag } from '@/wallet';
 import { bucketColor, C, changeColor, fmtOdds, fmtPct } from '@/theme';
-import { Button, Card, T, TokenAvatar } from '@/ui';
+import { Card, T, TokenAvatar } from '@/ui';
+import { useBag } from '@/wallet';
+import { DotGrid } from './DotGrid';
+import { Stamp, SwipeCard, type SwipeHandle } from './SwipeCard';
 
-const LABELS = [
-  ['10x+', 'hit 10×'],
-  ['2-10x', '2–10×'],
-  ['flat', 'flat'],
-  ['rekt', '−80% or worse'],
-] as const;
-
+/** Thin stacked bar, kept for compact places. */
 export function OutcomeBar({ probs }: { probs: Probs }) {
-  const pct = (p: number) => `${Math.round(p * 100)}%`;
   return (
-    <View style={{ gap: 8 }}>
-      <View style={{ flexDirection: 'row', height: 12, borderRadius: 6, overflow: 'hidden', gap: 2 }} importantForAccessibility="no-hide-descendants">
-        {LABELS.map(([k]) => (
-          <View key={k} style={{ flex: Math.max(probs[k], 0.005), backgroundColor: bucketColor[k] }} />
-        ))}
-      </View>
-      <View style={{ flexDirection: 'row', gap: 4 }}>
-        {LABELS.map(([k, label]) => (
-          <View key={k} style={{ flex: 1 }} accessible accessibilityLabel={`${pct(probs[k])} ${label}`}>
-            <T mono bold size={12}>
-              {pct(probs[k])}
-            </T>
-            <T size={11} color={C.muted}>
-              {label}
-            </T>
-          </View>
-        ))}
-      </View>
+    <View style={{ flexDirection: 'row', height: 10, borderRadius: 5, overflow: 'hidden', gap: 2 }}>
+      {(['10x+', '2-10x', 'flat', 'rekt'] as const).map((k) => (
+        <View key={k} style={{ flex: Math.max(probs[k], 0.005), backgroundColor: bucketColor[k] }} />
+      ))}
     </View>
   );
 }
 
-export function BigOdds({ odds, caption = 'Fair odds of hitting 10× within 30 days' }: { odds: number; caption?: string }) {
+/** The big number. Counts up from the 10x base rate's odds to this token's odds. */
+export function BigOdds({ odds, from }: { odds: number; from?: number }) {
+  const shown = useCountUp(odds, { from: from ?? odds * 1.6 });
+  const step = Math.abs(odds) >= 1000 ? 50 : 10;
   return (
-    <View style={{ gap: 2 }}>
-      <T mono bold size={64} color={C.accent} style={{ letterSpacing: -2.5, lineHeight: 68 }}>
-        {fmtOdds(odds)}
+    <View>
+      <T mono bold size={68} color={C.accent} style={{ letterSpacing: -3, lineHeight: 72 }} accessibilityLabel={`Odds ${fmtOdds(odds)}`}>
+        {fmtOdds(Math.round(shown / step) * step)}
       </T>
       <T size={13} color={C.muted}>
-        {caption}
+        to hit 10× in 30 days
       </T>
     </View>
   );
 }
 
-export function OddsCard({ odds, onTwins, dealtOdds }: { odds: PoolOdds; onTwins?: () => void; dealtOdds?: number }) {
-  const p = odds.pool;
-  const moved = dealtOdds !== undefined && dealtOdds !== odds.fairOdds;
+function Chips({ chips }: { chips: PoolOdds['pool']['chips'] }) {
   return (
-    <Card>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <TokenAvatar symbol={p.symbol} />
-        <View style={{ flex: 1, gap: 2 }}>
-          <T bold size={18} numberOfLines={1}>
-            ${p.symbol}
-          </T>
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
+      {chips.map((c) => (
+        <View key={c.k} style={{ paddingVertical: 6, paddingHorizontal: 10, borderRadius: 10, backgroundColor: C.bg, borderWidth: 1, borderColor: C.border, flexDirection: 'row', gap: 6 }}>
           <T size={12} color={C.muted}>
-            {p.dex} · pool age {p.ageDays.toFixed(1)} days · Solana
+            {c.k}
+          </T>
+          <T mono bold size={12}>
+            {c.v}
           </T>
         </View>
-        <T mono size={13} color={changeColor(p.change24h)}>
+      ))}
+    </ScrollView>
+  );
+}
+
+export function OddsCard({ odds, onTwins, decided }: { odds: PoolOdds; onTwins?: () => void; decided?: Shot['decision'] }) {
+  const p = odds.pool;
+  return (
+    <Card style={{ gap: 18 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <TokenAvatar symbol={p.symbol} />
+        <View style={{ flex: 1 }}>
+          <T bold size={20} numberOfLines={1}>
+            ${p.symbol}
+          </T>
+          <T mono size={12} color={C.muted}>
+            {p.dex} · {p.ageDays.toFixed(1)}d old
+          </T>
+        </View>
+        <T mono bold size={14} color={changeColor(p.change24h)}>
           {fmtPct(p.change24h, 0)}
         </T>
       </View>
 
       <BigOdds odds={odds.fairOdds} />
-      {moved && (
-        <View style={{ borderRadius: 10, borderWidth: 1, borderColor: C.border, padding: 10 }}>
-          <T size={12} color={C.muted}>
-            Odds moved since this was dealt ({fmtOdds(dealtOdds!)} → {fmtOdds(odds.fairOdds)}). If a crowd pumped it, you
-            pay for that.
+      <DotGrid probs={odds.probs} />
+      <Chips chips={p.chips} />
+
+      {onTwins && (
+        <Pressable accessibilityRole="link" onPress={onTwins} style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <T bold size={14} color={C.accent}>
+            {odds.twinCount} twins
           </T>
-        </View>
-      )}
-
-      <OutcomeBar probs={odds.probs} />
-
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-        {p.chips.map((c) => (
-          <View key={c.k} style={{ paddingVertical: 6, paddingHorizontal: 10, borderRadius: 10, backgroundColor: C.bg, borderWidth: 1, borderColor: C.border }}>
-            <T size={12}>
-              {c.k}{' '}
-              <T mono bold size={12}>
-                {c.v}
-              </T>
-            </T>
-          </View>
-        ))}
-      </View>
-
-      {onTwins ? (
-        <Pressable accessibilityRole="link" onPress={onTwins} style={{ minHeight: 44, justifyContent: 'center' }}>
-          <T bold size={13} color={C.accent}>
-            Priced from {odds.twinCount} historical twins →
+          <T size={14} color={C.accent}>
+            see what they did →
           </T>
         </Pressable>
-      ) : (
-        <T size={13} color={C.muted}>
-          Priced from {odds.twinCount} historical twins
-        </T>
       )}
-      {!odds.calibratedForAge && (
-        <T size={11} color={C.muted}>
-          Twins are matched at day 3. This pool is {p.ageDays.toFixed(1)} days old, so treat the odds as rough.
-        </T>
+
+      {decided && (
+        <Animated.View entering={ZoomIn.springify().damping(12)} pointerEvents="none" style={{ position: 'absolute', top: 70, right: 10 }}>
+          <Stamp label={decided === 'take' ? 'TAKEN' : 'PASSED'} color={decided === 'take' ? C.accent : C.down} side="right" />
+        </Animated.View>
       )}
     </Card>
   );
 }
 
-export function StakeRow({ fraction, mode, setMode }: { fraction: number; mode: Shot['mode']; setMode: (m: Shot['mode']) => void }) {
+function StakeLine({ fraction, mode, setMode }: { fraction: number; mode: Shot['mode']; setMode: (m: Shot['mode']) => void }) {
   const bag = useBag();
   const sol = +(fraction * bag.sol).toFixed(bag.sol < 1 ? 4 : 3);
   return (
-    <View style={{ gap: 8 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 14, borderRadius: 16, borderWidth: 1, borderColor: C.border }}>
-        <View style={{ flex: 1, gap: 2 }}>
-          <T size={12} color={C.muted}>
-            Suggested stake (capped Kelly)
-          </T>
-          <T mono bold size={16}>
-            {sol > 0 ? `${sol} SOL` : '0 SOL'}{' '}
-            <T size={12} color={C.muted}>
-              {sol > 0 ? `· ${(fraction * 100).toFixed(1)}% of ${bag.demo ? 'demo bag' : 'your bag'}` : '· the twins say no edge'}
-            </T>
-          </T>
-        </View>
-        <View style={{ flexDirection: 'row', backgroundColor: C.surface, borderRadius: 10, padding: 3 }}>
-          {(['paper', 'live'] as const).map((m) => (
-            <Pressable
-              key={m}
-              accessibilityRole="button"
-              accessibilityState={{ selected: mode === m }}
-              onPress={() => setMode(m)}
-              style={{ paddingVertical: 7, paddingHorizontal: 10, minHeight: 36, justifyContent: 'center', borderRadius: 8, backgroundColor: mode === m ? C.text : 'transparent' }}>
-              <T bold size={12} color={mode === m ? C.bg : C.muted}>
-                {m === 'paper' ? 'Paper' : 'Live'}
-              </T>
-            </Pressable>
-          ))}
-        </View>
-      </View>
-      {mode === 'live' && (
-        <T size={11} color={C.muted} style={{ lineHeight: 16 }}>
-          Live shots are coming with Seed Vault. They'll be capped so Longshot never becomes the crowd: pools with $100K+
-          liquidity only, and at most 0.1% of the pool per shot.
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, paddingHorizontal: 14, borderRadius: 16, borderWidth: 1, borderColor: C.border }}>
+      <View style={{ flex: 1 }}>
+        <T size={11} color={C.muted}>
+          STAKE
         </T>
-      )}
-    </View>
-  );
-}
-
-export function DecisionButtons({
-  decided,
-  mode,
-  onPass,
-  onTake,
-  onUndo,
-}: {
-  decided?: Shot['decision'];
-  mode: Shot['mode'];
-  onPass: () => void;
-  onTake: () => void;
-  onUndo?: () => void;
-}) {
-  if (decided)
-    return (
-      <View style={{ flexDirection: 'row', gap: 10 }}>
-        {onUndo && <Button kind="ghost" label="Undo" style={{ width: 110 }} onPress={onUndo} />}
-        <Button
-          label={decided === 'take' ? 'Shot taken ✓' : 'Passed ✓'}
-          style={{ flex: 1, backgroundColor: decided === 'take' ? C.accent : C.surface }}
-          disabled
-        />
+        <T mono bold size={17} color={sol > 0 ? C.text : C.muted}>
+          {sol > 0 ? `${sol} SOL` : 'no edge'}
+          {sol > 0 && (
+            <T mono size={12} color={C.muted}>
+              {' '}
+              {(fraction * 100).toFixed(1)}%
+            </T>
+          )}
+        </T>
       </View>
-    );
-  return (
-    <View style={{ flexDirection: 'row', gap: 10 }}>
-      <Button kind="ghost" label="Pass" style={{ width: 110 }} onPress={onPass} />
-      <Button label={mode === 'live' ? 'Live soon · paper for now' : 'Take the shot'} style={{ flex: 1 }} onPress={onTake} />
+      <View style={{ flexDirection: 'row', backgroundColor: C.surface, borderRadius: 10, padding: 3 }}>
+        {(['paper', 'live'] as const).map((m) => (
+          <Pressable
+            key={m}
+            accessibilityRole="button"
+            accessibilityState={{ selected: mode === m }}
+            onPress={() => setMode(m)}
+            style={{ paddingVertical: 7, paddingHorizontal: 12, minHeight: 36, justifyContent: 'center', borderRadius: 8, backgroundColor: mode === m ? C.text : 'transparent' }}>
+            <T bold size={12} color={mode === m ? C.bg : C.muted}>
+              {m === 'paper' ? 'Paper' : 'Live'}
+            </T>
+          </Pressable>
+        ))}
+      </View>
     </View>
   );
 }
 
-/** A priced pool you can Take or Pass: used for your dealt shot and for any searched pool. */
+function ActionButton({ label, primary, onPress, flex }: { label: string; primary?: boolean; onPress: () => void; flex?: boolean }) {
+  return (
+    <PressScale
+      accessibilityRole="button"
+      onPress={onPress}
+      style={{
+        height: 60,
+        borderRadius: 18,
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: primary ? C.accent : 'transparent',
+        borderWidth: primary ? 0 : 1,
+        borderColor: C.border,
+        ...(flex ? { flex: 1 } : { width: 110 }),
+      }}>
+      <T bold size={17} color={primary ? C.bg : C.text}>
+        {label}
+      </T>
+    </PressScale>
+  );
+}
+
+/** A priced pool you can swipe or tap to Take / Pass. Used for your dealt shot and any searched pool. */
 export function ShotPanel({ day, odds, dealtOdds, onTwins }: { day: string; odds: PoolOdds; dealtOdds?: number; onTwins?: () => void }) {
   const [mode, setMode] = useState<Shot['mode']>('paper');
   const shots = useShots();
   const bag = useBag();
+  const card = useRef<SwipeHandle>(null);
   const id = `${day}:${odds.pool.address}`;
+  const decided = shots.find((s) => s.id === id)?.decision;
   const sized = { ...odds, stake: { ...odds.stake, sol: +(odds.stake.fraction * bag.sol).toFixed(4), bagSol: bag.sol } };
-  const decided = shots.find((s) => s.id === id);
+  const moved = dealtOdds !== undefined && dealtOdds !== odds.fairOdds;
+
   return (
-    <View style={{ gap: 14 }}>
-      <OddsCard odds={odds} dealtOdds={dealtOdds} onTwins={onTwins} />
-      <StakeRow fraction={odds.stake.fraction} mode={mode} setMode={setMode} />
-      <DecisionButtons
-        decided={decided?.decision}
-        mode={mode}
-        onPass={() => decide(day, sized, 'pass', 'paper')}
-        onTake={() => decide(day, sized, 'take', 'paper')}
-        onUndo={() => undo(id)}
-      />
+    <View style={{ gap: 12 }}>
+      {moved && (
+        <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
+          <T mono size={12} color={C.down}>
+            ▲ odds moved {fmtOdds(dealtOdds!)} → {fmtOdds(odds.fairOdds)}
+          </T>
+        </View>
+      )}
+      <SwipeCard ref={card} disabled={!!decided} onDecide={(d) => decide(day, sized, d, 'paper')}>
+        <OddsCard odds={odds} onTwins={onTwins} decided={decided} />
+      </SwipeCard>
+      <StakeLine fraction={odds.stake.fraction} mode={mode} setMode={setMode} />
+      {mode === 'live' && (
+        <T size={12} color={C.muted}>
+          Live soon. Capped so Longshot never becomes the crowd.
+        </T>
+      )}
+      {decided ? (
+        <ActionButton label="Undo" onPress={() => undo(id)} flex />
+      ) : (
+        <View style={{ flexDirection: 'row', gap: 10 }}>
+          <ActionButton label="Pass" onPress={() => card.current?.fling('pass')} />
+          <ActionButton label="Take" primary onPress={() => card.current?.fling('take')} flex />
+        </View>
+      )}
       <T size={11} color={C.muted} style={{ textAlign: 'center' }}>
-        This is a price, not a pick. Odds come from history; paper mode; not financial advice.
+        {decided ? 'Scored in 30 days.' : 'Swipe → take  ·  ← pass'}  ·  A price, not a pick.
       </T>
     </View>
   );
@@ -220,9 +205,14 @@ export function TodayView({ deal, onTwins }: { deal: Deal; onTwins: () => void }
   const odds = deal.now ?? deal.dealt;
   return (
     <View style={{ gap: 10 }}>
-      <T size={12} color={C.muted}>
-        Dealt to you from today's board of {deal.boardSize} priced pools. Everyone gets a different shot.
-      </T>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+        <T mono size={12} color={C.muted}>
+          YOUR SHOT · 1 OF {deal.boardSize}
+        </T>
+        <T mono size={12} color={C.accent} onPress={() => router.navigate('/market')}>
+          board →
+        </T>
+      </View>
       <ShotPanel day={deal.day} odds={odds} dealtOdds={deal.dealt.fairOdds} onTwins={onTwins} />
     </View>
   );
