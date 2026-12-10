@@ -15,13 +15,13 @@ Principle: **Longshot prices tokens, it doesn't pick them.** No shared call, no 
 - **Brier.** Take = model p × 1.5, Pass = model p × 0.5 (clamped), event = hit 10×. Benchmark = base rate alone.
 
 ## Build 1: "X update" (target 12 Dec), stable on a phone via Expo Go
-- [ ] Twins outcome: touched-10× + realised multiple (rebuilt from cache, 0 API calls)
-- [ ] Server: `/board`, `/deal?user=`, repricing, `/search?q=` (token or pool address)
-- [ ] Server: `/practice?user=` (no-lookahead replay)
-- [ ] App: Today uses the personal deal, shows "odds moved since dealt"
-- [ ] App: Market tab = today's board
-- [ ] App: search on Home → odds for any pool
-- [ ] App: practice mode + Brier score in My shots
+- [x] Twins outcome: touched-10× + realised multiple (rebuilt from cache, 0 API calls)
+- [x] Server: `/board`, `/deal?user=`, repricing, `/search?q=` (token or pool address)
+- [x] Server: `/practice?user=` (no-lookahead replay)
+- [x] App: Today uses the personal deal, shows "odds moved since dealt"
+- [x] App: Market tab = today's board
+- [x] App: search on Home → odds for any pool
+- [x] App: practice mode + Brier score in My shots
 - [ ] Deploy server to Render (needs a GitHub remote)
 - [ ] Record on phone, post on X
 
