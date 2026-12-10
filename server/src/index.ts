@@ -1,49 +1,40 @@
 // Longshot API. Holds the CoinGecko key; the app never sees it.
-//   GET /today                 today's shot (stable for the UTC day)
-//   GET /pool/:address/odds    price any Solana pool
-//   GET /pool/:address/twins   twins for the Twins tab (paths + closest list)
-//   GET /market                majors for the Home list
+//   GET /board                    today's board: every young pool priced against its twins
+//   GET /deal?user=ID             the user's personal shot for today (dealt odds + odds right now)
+//   GET /practice?user=ID         past days replayed with no lookahead, outcomes included
+//   GET /search?q=                pools by address, token address or name
+//   GET /pool/:address/odds       price any Solana pool
+//   GET /pool/:address/twins      twins for the Twins tab (paths + closest list)
+//   GET /market                   majors for the Home list
 //   GET /health
 import { serve } from '@hono/node-server';
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { cg, callsMade } from '../../pipeline/cg.ts';
-import { buildModel, price, type Twin } from './odds.ts';
-import { livePool, shotCandidates, type LivePool } from './live.ts';
-
-const DATA = join(import.meta.dirname, '..', '..', 'data');
-const twinsFile = JSON.parse(readFileSync(join(DATA, 'twins.json'), 'utf8'));
-// Same universe as today's candidates: no raydium-clmm (mostly spoofed copycat pools).
-const model = buildModel((twinsFile.twins as Twin[]).filter((t) => t.dex !== 'raydium-clmm'));
-console.log(`loaded ${model.twins.length} twins (built ${twinsFile.builtAt})`);
-
-const BAG_SOL = 25; // demo bag until the wallet is connected; the app can pass ?bag=
-
-function odds(pool: LivePool, bagSol = BAG_SOL) {
-  if (!pool.fingerprint) return null;
-  const p = price(model, pool.fingerprint.features);
-  return {
-    pool: { ...pool, fingerprint: undefined },
-    fairOdds: p.fairOdds,
-    pTenX: p.pTenX,
-    probs: p.probs,
-    baseRates: p.baseRates,
-    twinCount: p.twinCount,
-    medianMultiple: p.medianMultiple,
-    stake: { fraction: p.stakeFraction, sol: +(p.stakeFraction * bagSol).toFixed(3), bagSol },
-    calibratedForAge: pool.ageDays >= 2 && pool.ageDays <= 5,
-    _price: p,
-  };
-}
-
-const strip = <T extends { _price?: unknown }>(o: T) => ({ ...o, _price: undefined });
+import { deal, getBoard } from './board.ts';
+import { livePool, searchPools } from './live.ts';
+import { BAG_SOL, model, modelBuiltAt, odds, strip } from './model.ts';
+import { practice } from './practice.ts';
 
 const app = new Hono();
 app.use('*', cors());
 
-app.get('/health', (c) => c.json({ ok: true, twins: model.twins.length, cgCallsThisProcess: callsMade() }));
+app.get('/health', (c) => c.json({ ok: true, twins: model.twins.length, modelBuiltAt, cgCallsThisProcess: callsMade() }));
+
+const userOf = (u: string | undefined) => (u && /^[\w-]{4,64}$/.test(u) ? u : 'anon');
+
+app.get('/board', async (c) => c.json(await getBoard()));
+
+app.get('/deal', async (c) => {
+  const d = await deal(userOf(c.req.query('user')));
+  return d ? c.json(d) : c.json({ error: 'no pools on the board today' }, 503);
+});
+
+app.get('/practice', (c) =>
+  c.json(practice(userOf(c.req.query('user')), Math.min(60, Number(c.req.query('days') ?? 30)), Number(c.req.query('offset') ?? 0))),
+);
+
+app.get('/search', async (c) => c.json(await searchPools(c.req.query('q') ?? '')));
 
 app.get('/pool/:address/odds', async (c) => {
   const o = odds(await livePool(c.req.param('address')), Number(c.req.query('bag') ?? BAG_SOL));
@@ -60,49 +51,18 @@ app.get('/pool/:address/twins', async (c) => {
     twinCount: o.twinCount,
     probs: o.probs,
     deadShare: tw.filter((t) => t.outcome.dead).length / tw.length,
-    paths: tw.slice(0, 30).map((t) => ({ multiple: t.outcome.multiple, path: t.outcome.path })),
+    paths: tw.slice(0, 30).map((t) => ({ multiple: t.outcome.multiple, hit10x: t.outcome.hit10x, path: t.outcome.path })),
     closest: tw.slice(0, 10).map((t) => ({
       name: t.name,
       createdAt: t.createdAt,
       match: t.match,
       multiple: t.outcome.multiple,
+      hit10x: t.outcome.hit10x,
+      hitDay: t.outcome.hitDay,
       bucket: t.outcome.bucket,
       dead: t.outcome.dead,
     })),
   });
-});
-
-// One shot per UTC day, persisted so every user sees the same pick and it costs ~20 calls/day.
-app.get('/today', async (c) => {
-  const day = new Date().toISOString().slice(0, 10);
-  const dir = join(DATA, 'today');
-  const file = join(dir, `${day}.json`);
-  if (existsSync(file)) {
-    const cached = JSON.parse(readFileSync(file, 'utf8'));
-    if (cached.modelBuiltAt === twinsFile.builtAt) return c.json(cached); // re-pick if the twins table was rebuilt
-  }
-
-  const priced = [];
-  for (const address of (await shotCandidates()).slice(0, 12)) {
-    try {
-      const o = odds(await livePool(address));
-      if (o) priced.push(o);
-    } catch (e) {
-      console.warn('candidate failed', address, String(e).slice(0, 120));
-    }
-  }
-  if (!priced.length) return c.json({ error: 'no candidates today' }, 503);
-  // A "longshot worth a look": positive capped-Kelly stake first, then the best 10x probability.
-  priced.sort((a, b) => Number(b.stake.fraction > 0) - Number(a.stake.fraction > 0) || b.pTenX - a.pTenX);
-  const result = {
-    day,
-    modelBuiltAt: twinsFile.builtAt,
-    shot: strip(priced[0]),
-    alsoPriced: priced.slice(1).map((o) => ({ address: o.pool.address, symbol: o.pool.symbol, fairOdds: o.fairOdds })),
-  };
-  mkdirSync(dir, { recursive: true });
-  writeFileSync(file, JSON.stringify(result));
-  return c.json(result);
 });
 
 app.get('/market', async (c) => {
@@ -112,7 +72,7 @@ app.get('/market', async (c) => {
     { ttlMs: 5 * 60_000 },
   );
   return c.json(
-    rows.map((r: any) => ({
+    ['bitcoin', 'ethereum', 'solana', 'tether'].map((id) => rows.find((r: any) => r.id === id)).filter(Boolean).map((r: any) => ({
       id: r.id,
       symbol: r.symbol.toUpperCase(),
       image: r.image,
