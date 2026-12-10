@@ -66,10 +66,15 @@ export function fingerprint(
 }
 
 export type Bucket = '10x+' | '2-10x' | 'flat' | 'rekt';
-export const bucketOf = (multiple: number): Bucket =>
-  multiple >= 10 ? '10x+' : multiple >= 2 ? '2-10x' : multiple > 0.2 ? 'flat' : 'rekt';
+export const HIT_MULTIPLE = 10;
+export const bucketOf = (multiple: number, hit = multiple >= HIT_MULTIPLE): Bucket =>
+  hit ? '10x+' : multiple >= 2 ? '2-10x' : multiple > 0.2 ? 'flat' : 'rekt';
 
-/** What happened between entry (day 3) and day 33. `path` = daily multiple vs entry, day 3..33. */
+/**
+ * What happened between entry (day 3) and day 33. `path` = daily multiple vs entry, day 3..33.
+ * A shot is "buy at entry, auto-sell if an hourly close reaches 10x": hit10x / hitDay / realized describe that;
+ * `multiple` is the plain day-33 price vs entry.
+ */
 export function outcome(candles: Candle[], t0: number, entry: number) {
   const tEntry = t0 + ENTRY_DAY * D;
   const tEnd = t0 + OUTCOME_DAY * D;
@@ -77,6 +82,8 @@ export function outcome(candles: Candle[], t0: number, entry: number) {
   const final = closeAt(candles, tEnd) ?? entry;
   const multiple = final / entry;
   const peakMultiple = after.length ? Math.max(...after.map((c) => c.h)) / entry : 1;
+  const hitCandle = after.find((c) => c.c / entry >= HIT_MULTIPLE); // closes, not wicks
+  const hit10x = !!hitCandle;
   const lastTrade = candles.length ? candles[candles.length - 1].t : tEntry;
   const path: number[] = [];
   for (let d = ENTRY_DAY; d <= OUTCOME_DAY; d++) {
@@ -86,7 +93,10 @@ export function outcome(candles: Candle[], t0: number, entry: number) {
   return {
     multiple: +multiple.toPrecision(4),
     peakMultiple: +peakMultiple.toPrecision(4),
-    bucket: bucketOf(multiple),
+    hit10x,
+    hitDay: hitCandle ? +((hitCandle.t - t0) / D).toFixed(1) : null,
+    realized: hit10x ? HIT_MULTIPLE : +multiple.toPrecision(4),
+    bucket: bucketOf(multiple, hit10x),
     dead: tEnd - Math.min(lastTrade, tEnd) > 7 * D || after.filter((c) => c.t > tEnd - 7 * D).length === 0,
     path,
   };

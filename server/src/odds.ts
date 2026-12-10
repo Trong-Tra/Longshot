@@ -7,7 +7,16 @@ export type Twin = {
   dex: string;
   createdAt: string;
   features: Features;
-  outcome: { multiple: number; peakMultiple: number; bucket: Bucket; dead: boolean; path: number[] };
+  outcome: {
+    multiple: number;
+    peakMultiple: number;
+    hit10x: boolean;
+    hitDay: number | null;
+    realized: number;
+    bucket: Bucket;
+    dead: boolean;
+    path: number[];
+  };
 };
 
 export const BUCKETS: Bucket[] = ['10x+', '2-10x', 'flat', 'rekt'];
@@ -88,7 +97,8 @@ export function price(model: Model, features: Features, opts: { k?: number; prio
     BUCKETS.map((b) => [b, (counts[b] + prior * model.baseRates[b]) / (k + prior)]),
   ) as Record<Bucket, number>;
 
-  const multiples = nearest.map(({ i }) => model.twins[i].outcome.multiple);
+  // size on what the shot actually pays: auto-sell at 10x if it hit, else the day-33 price
+  const multiples = nearest.map(({ i }) => model.twins[i].outcome.realized);
   const fraction = kellyFraction(multiples);
   const sqrtDim = Math.sqrt(FEATURES.length);
 

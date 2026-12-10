@@ -20,7 +20,10 @@ function twin(x: number, multiple: number): Twin {
   const features = Object.fromEntries(FEATURES.map((f, i) => [f, x + i * 0.01])) as Twin['features'];
   return {
     address: `p${x}`, name: `T${x}`, dex: 'pumpswap', createdAt: '2026-09-01T00:00:00Z', features,
-    outcome: { multiple, peakMultiple: multiple, bucket: bucketOf(multiple), dead: false, path: [1, multiple] },
+    outcome: {
+      multiple, peakMultiple: multiple, hit10x: multiple >= 10, hitDay: multiple >= 10 ? 10 : null,
+      realized: Math.min(multiple, 10), bucket: bucketOf(multiple), dead: false, path: [1, multiple],
+    },
   };
 }
 
