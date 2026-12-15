@@ -23,18 +23,31 @@ sportsbook, from what actually happened to their closest historical twins in Coi
 Recording tips: record on the release APK, not Expo Go. Open the app once a minute before recording so the server is
 awake.
 
-## Submission form answers
+## Submission form answers (Long Tail track)
 
-**What it does.** Prices long-tail Solana tokens like a sportsbook. For any 2–6 day old pool, Longshot finds its
-nearest historical twins (same age, similar volume, momentum, volatility and drawdown), reads what happened to them
-30 days later, and shows fair odds, the outcome spread and a capped Kelly stake. Users take or pass; shots are scored
-on calibration (Brier score) against the base rate.
+**Link to your submission:** https://longshot-docs.onrender.com
 
-**How it uses CoinGecko.** The on-chain megafilter sweeps every Solana pool created in 6-hour windows over five months
-(dead pools included), pool OHLCV builds each twin's hourly price path, and live pool data, trades and OHLCV
-fingerprint today's tokens. Token prices and info price the user's wallet.
+**Tweet link:** (your X post)
 
-**Why Seeker.** Mobile-first daily ritual (one shot a day, swipe to decide), Mobile Wallet Adapter to connect the
-Seeker wallet read-only, built as a native Android app for the Solana dApp Store.
+**Public GitHub repository:** https://github.com/Trong-Tra/Longshot
 
-**Links.** Repo: https://github.com/Trong-Tra/Longshot · APK: (GitHub release) · Video: (link)
+**Installable APK:** https://github.com/Trong-Tra/Longshot/releases/latest/download/longshot.apk
+
+**Demo video:** (YouTube / Loom / X link, must show the wallet connect flow)
+
+**Project name and one-line pitch:**
+Longshot: every token in the long tail is a longshot, so Longshot gives young Solana tokens real sportsbook odds, priced from what their closest historical twins actually did.
+
+**What role does the CoinGecko API play in your project?**
+It is the whole dataset and the live feed. We swept ~80,000 historical Solana pools with the on-chain megafilter, pulled hourly OHLCV for each, and built 7,808 "twins": each pool's fingerprint at day 3 and its outcome at day 33 (dead pools included). Live, CoinGecko pool data, OHLCV and trending pools fingerprint today's tokens so we can match them to their twins and price them; top_holders gives a holder-concentration chip, and coins/markets plus token prices power Home and the wallet value. A walk-forward backtest on 4,649 tokens the model never saw shows the tokens it rates highest hit 10× about ten times as often as the ones it rates lowest. The key stays on our server; the app never sees it.
+
+**How does your app use Solana (Mobile Wallet Adapter or Seeker Connect)?**
+Mobile Wallet Adapter: "Connect wallet app" authorizes with the Seeker wallet (or any MWA wallet), read-only, and Longshot reads the SOL and token balances over Solana RPC, priced with CoinGecko. The bag size sets the suggested stake (quarter-Kelly, capped at 1%). Longshot never asks to sign. It is a native Android app built for Seeker and the Solana dApp Store, around a daily ritual: one shot a day, swipe to take or pass.
+
+**Team members' X handles:** (your handles)
+
+**Any feedback on building with the CoinGecko API?**
+The on-chain data made this possible: OHLCV still returns for dead pools, which let us count rugs instead of only survivors. Three wishes: (1) megafilter takes relative windows ("hours ago"), so a historical sweep shifts while it runs and is hard to cache; absolute timestamps would fix that. (2) Large megafilter pages occasionally time out (408); we added retries. (3) top_holders on Solana caps at 40 holders; a precomputed top-10 share would save a call.
+
+**Anything else?**
+How it works, with formulas, the backtest and how it avoids crowding everyone into the same token: https://longshot-docs.onrender.com. The API runs on a free Render plan, so the first load can take a minute while the server wakes. Paper mode is the default; nothing here is financial advice.
