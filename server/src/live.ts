@@ -41,13 +41,15 @@ export async function livePool(address: string) {
   const buys = Number(tx.buys ?? 0);
   const sells = Number(tx.sells ?? 0);
   const reserve = Number(a.reserve_in_usd ?? 0);
+  const baseToken = rel?.base_token?.data?.id?.replace(/^solana_/, '');
+  const top10 = await top10Share(baseToken);
 
   return {
     address,
     name: a.name,
     symbol: base.symbol ?? a.name.split(' / ')[0],
     image: base.image_url && base.image_url !== 'missing.png' ? base.image_url : null,
-    baseToken: rel?.base_token?.data?.id?.replace(/^solana_/, ''),
+    baseToken,
     quoteToken: rel?.quote_token?.data?.id?.replace(/^solana_/, ''),
     dex,
     createdAt: a.pool_created_at,
@@ -60,10 +62,25 @@ export async function livePool(address: string) {
       { k: 'Liquidity', v: short(reserve) },
       ...(fp ? [{ k: 'Volume', v: volChip(fp.features.volAccel) }] : []),
       { k: 'Traders', v: (Number(tx.buyers ?? 0) + Number(tx.sellers ?? 0)).toLocaleString('en-US') },
+      ...(top10 != null ? [{ k: 'Top 10 hold', v: `${Math.round(top10)}%` }] : []),
       { k: 'Buy/sell', v: sells ? (buys / sells).toFixed(1) : '—' },
     ],
     candles: candles.slice(-72).map((c) => [c.t, c.c]),
   };
+}
+
+/** Share of supply held by the 10 largest wallets, excluding the liquidity pool itself. Null if unavailable. */
+async function top10Share(token: string | undefined): Promise<number | null> {
+  if (!token) return null;
+  try {
+    const r = await cg(`/onchain/networks/solana/tokens/${token}/top_holders`, { holders: 11 }, { ttlMs: 60 * MIN });
+    const holders: any[] = r?.data?.attributes?.holders ?? [];
+    const wallets = holders.filter((h) => !/^LP$|pool|amm/i.test(h.label ?? '')).slice(0, 10);
+    if (!wallets.length) return null;
+    return wallets.reduce((a, h) => a + Number(h.percentage ?? 0), 0);
+  } catch {
+    return null;
+  }
 }
 
 /** Pools that could be "today's shot": SOL-quoted, ~2–6 days old, enough liquidity to matter. */
