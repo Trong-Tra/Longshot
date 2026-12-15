@@ -17,6 +17,7 @@ export type PoolOdds = {
     symbol: string;
     image: string | null;
     dex: string;
+    baseToken?: string; // the token's mint address
     ageDays: number;
     priceUsd: number;
     change24h: number;
