@@ -4,6 +4,7 @@ import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppHeader } from '@/AppHeader';
+import { Intro } from '@/Intro';
 import { IconAssets, IconHome, IconMarket, IconShoot } from '@/icons';
 import { C } from '@/theme';
 import { T } from '@/ui';
@@ -70,6 +71,7 @@ export default function TabsLayout() {
         <Tabs.Screen key={t.name} name={t.name} options={{ title: t.label }} />
       ))}
     </Tabs>
+    <Intro />
     </View>
   );
 }
