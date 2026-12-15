@@ -13,6 +13,10 @@ import { T } from './ui';
 
 const KEY = 'longshot.intro.v1';
 
+// lets the header replay the intro (long-press the logo), e.g. for demos
+const replayers = new Set<() => void>();
+export const replayIntro = () => replayers.forEach((r) => r());
+
 const CARDS = [
   {
     big: '+2400',
@@ -38,6 +42,14 @@ export function Intro() {
 
   useEffect(() => {
     AsyncStorage.getItem(KEY).then((v) => !v && setShow(true));
+    const replay = () => {
+      setI(0);
+      setShow(true);
+    };
+    replayers.add(replay);
+    return () => {
+      replayers.delete(replay);
+    };
   }, []);
 
   if (!show) return null;

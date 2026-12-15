@@ -7,6 +7,7 @@ import Svg, { Circle, Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PressScale } from './anim';
 import { IconBell, IconProfile, Logo } from './icons';
+import { replayIntro } from './Intro';
 import { useNotes } from './notifications';
 import { C } from './theme';
 import { T } from './ui';
@@ -54,7 +55,7 @@ export function AppHeader() {
           <IconProfile />
         </RoundButton>
       </View>
-      <Pressable accessibilityRole="link" accessibilityLabel="Longshot home" onPress={() => router.navigate('/')} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44 }}>
+      <Pressable accessibilityRole="link" accessibilityLabel="Longshot home" onPress={() => router.navigate('/')} onLongPress={replayIntro} delayLongPress={600} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44 }}>
         <Logo />
         <T bold size={20} style={{ letterSpacing: -0.4 }}>
           Longshot
