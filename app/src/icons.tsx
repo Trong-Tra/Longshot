@@ -47,9 +47,9 @@ export const IconSearch = ({ size = 18, color = C.muted }: P) => (
 );
 export const Logo = ({ size = 26 }: P) => (
   <Svg width={size} height={size} viewBox="0 0 26 26" fill="none" stroke={C.accent} strokeWidth={2}>
-    <Path d="M3 22 L22 4" />
+    <Path d="M5 20 L22 4" strokeLinecap="round" />
     <Path d="M14 4 H22 V12" />
-    <Circle cx="5" cy="20" r="2.5" fill={C.accent} />
+    <Circle cx="5" cy="20" r="3" fill={C.accent} />
   </Svg>
 );
 export const Sparkline = ({ points, width = 98, height = 38, color = C.accent }: { points: number[]; width?: number; height?: number; color?: string }) => {
