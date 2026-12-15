@@ -39,7 +39,7 @@ export default function WalletScreen() {
           {w.address ? 'Watch a different wallet' : 'Import your wallet'}
         </T>
         <T size={13} color={C.muted}>
-          Paste a Solana public address. Read-only: no keys, no signing.
+          Connect your wallet app, or paste an address just to watch it.
         </T>
       </View>
 
