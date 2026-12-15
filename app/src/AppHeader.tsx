@@ -23,8 +23,8 @@ function IconHelp() {
   );
 }
 
-function IconPractice() {
-  // a clock with a rewind arrow: replay past days
+export function IconHistory() {
+  // a clock with a rewind arrow
   return (
     <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={C.text} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
       <Path d="M3.5 12a8.5 8.5 0 1 0 2.5-6" />
@@ -65,8 +65,8 @@ export function AppHeader() {
         <RoundButton label="Wallet" onPress={() => router.push('/wallet')}>
           <IconProfile />
         </RoundButton>
-        <RoundButton label="Practice on past days" onPress={() => router.push('/practice')}>
-          <IconPractice />
+        <RoundButton label="History" onPress={() => router.push('/history')}>
+          <IconHistory />
         </RoundButton>
       </View>
       <Pressable accessibilityRole="link" accessibilityLabel="Longshot home" onPress={() => router.navigate('/')} onLongPress={replayIntro} delayLongPress={600} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44 }}>
