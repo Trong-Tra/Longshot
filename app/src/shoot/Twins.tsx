@@ -6,6 +6,7 @@ import { Sparkline } from '@/icons';
 import { bucketColor, C, fmtMultiple } from '@/theme';
 import { ErrorState, Label, Loading, T } from '@/ui';
 import { Spaghetti } from './Spaghetti';
+import { TrackRecord } from './TrackRecord';
 
 const month = (iso: string) => new Date(iso).toLocaleDateString('en-US', { month: 'short' });
 
@@ -71,6 +72,8 @@ export function TwinsView({ poolAddress }: { poolAddress: string }) {
           </Animated.View>
         ))}
       </View>
+
+      <TrackRecord />
 
       <T size={11} color={C.muted}>
         Dead pools counted. Delisted rugs may be missing, so odds lean optimistic.

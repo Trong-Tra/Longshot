@@ -134,3 +134,11 @@ export function useApi<T>(path: string | null) {
   useEffect(load, [load]);
   return { ...state, reload: load };
 }
+
+export type Backtest = {
+  tested: number;
+  hitRate: number;
+  skill: number;
+  deciles: { predicted: number; actual: number; n: number }[];
+  rekt: { rate: number; topDecileActual: number };
+};
