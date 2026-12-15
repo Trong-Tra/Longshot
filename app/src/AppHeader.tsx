@@ -23,6 +23,17 @@ function IconHelp() {
   );
 }
 
+function IconPractice() {
+  // a clock with a rewind arrow: replay past days
+  return (
+    <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={C.text} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+      <Path d="M3.5 12a8.5 8.5 0 1 0 2.5-6" />
+      <Path d="M3 3.5v4h4" />
+      <Path d="M12 8v4.2l2.8 1.8" />
+    </Svg>
+  );
+}
+
 function RoundButton({ label, children, dot, onPress }: { label: string; children: ReactNode; dot?: boolean; onPress?: () => void }) {
   return (
     <PressScale
@@ -50,9 +61,12 @@ export function AppHeader() {
         alignItems: 'center',
         justifyContent: 'space-between',
       }}>
-      <View style={{ width: 96, flexDirection: 'row' }}>
+      <View style={{ width: 96, flexDirection: 'row', gap: 8 }}>
         <RoundButton label="Wallet" onPress={() => router.push('/wallet')}>
           <IconProfile />
+        </RoundButton>
+        <RoundButton label="Practice on past days" onPress={() => router.push('/practice')}>
+          <IconPractice />
         </RoundButton>
       </View>
       <Pressable accessibilityRole="link" accessibilityLabel="Longshot home" onPress={() => router.navigate('/')} onLongPress={replayIntro} delayLongPress={600} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44 }}>
