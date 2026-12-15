@@ -190,7 +190,8 @@ export function ShotPanel({ day, odds, dealtOdds, onTwins }: { day: string; odds
   const moved = dealtOdds !== undefined && dealtOdds !== odds.fairOdds;
   const shot = shots.find((s) => s.id === id);
   const [live, setLive] = useState<{ state: 'idle' | 'busy' | 'error'; msg?: string }>({ state: 'idle' });
-  const liveSol = Math.min(sized.stake.sol, MAX_LIVE_SOL);
+  // same rounding as the stake line, so the buy matches what's shown
+  const liveSol = +Math.min(sized.stake.sol, MAX_LIVE_SOL).toFixed(bag.sol < 1 ? 4 : 3);
 
   const onDecide = async (d: 'take' | 'pass') => {
     if (mode === 'paper' || d === 'pass') return decide(day, sized, d, mode);
