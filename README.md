@@ -4,6 +4,9 @@
 
 Entry for the Superteam × CoinGecko **Long Tail** hackathon, **Seeker (Solana Mobile) track**.
 
+> **Heads up:** the API runs on Render's free plan, which sleeps when idle. The first load after a quiet spell can
+> take a couple of minutes while the server wakes up. After that it's fast.
+
 Longshot doesn't tell you what's pumping. It prices a young Solana token the way a sportsbook prices an underdog:
 
 > Of the past tokens that looked like this one at the same age, **5 in 100 touched 10×** within a month, 51 fell 80% or more.

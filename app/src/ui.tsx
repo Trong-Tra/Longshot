@@ -119,12 +119,23 @@ export function Button({
 }
 
 export function Loading({ label = 'Loading' }: { label?: string }) {
+  // the API runs on a free plan that sleeps when idle; say so if a load drags on
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setSlow(true), 6000);
+    return () => clearTimeout(t);
+  }, []);
   return (
     <View style={{ padding: 40, alignItems: 'center', gap: 12 }}>
       <ActivityIndicator color={C.accent} />
       <T color={C.muted} size={13}>
         {label}
       </T>
+      {slow && (
+        <T color={C.muted} size={12} style={{ textAlign: 'center' }}>
+          Waking the server. It runs on a free plan, so this can take a couple of minutes.
+        </T>
+      )}
     </View>
   );
 }
