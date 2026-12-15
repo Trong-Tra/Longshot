@@ -112,7 +112,7 @@ export function OddsCard({ odds, onTwins, decided }: { odds: PoolOdds; onTwins?:
 
 function StakeLine({ fraction, mode, setMode }: { fraction: number; mode: Shot['mode']; setMode: (m: Shot['mode']) => void }) {
   const bag = useBag();
-  const sol = +(fraction * bag.sol).toFixed(bag.sol < 1 ? 4 : 3);
+  const sol = +(fraction * bag.sol).toFixed(stakeDecimals(bag.sol));
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, paddingHorizontal: 14, borderRadius: 16, borderWidth: 1, borderColor: C.border }}>
       <View style={{ flex: 1 }}>
@@ -169,6 +169,9 @@ function ActionButton({ label, primary, onPress, flex }: { label: string; primar
   );
 }
 
+/** More decimals for small wallets, so a tiny stake doesn't round to zero. */
+const stakeDecimals = (bagSol: number) => (bagSol < 0.1 ? 6 : bagSol < 1 ? 4 : 3);
+
 /** Wallet and swap errors in plain words. */
 function friendly(e: unknown) {
   const m = e instanceof Error ? e.message : String(e);
@@ -186,12 +189,12 @@ export function ShotPanel({ day, odds, dealtOdds, onTwins }: { day: string; odds
   const card = useRef<SwipeHandle>(null);
   const id = `${day}:${odds.pool.address}`;
   const decided = shots.find((s) => s.id === id)?.decision;
-  const sized = { ...odds, stake: { ...odds.stake, sol: +(odds.stake.fraction * bag.sol).toFixed(4), bagSol: bag.sol } };
+  const sized = { ...odds, stake: { ...odds.stake, sol: +(odds.stake.fraction * bag.sol).toFixed(stakeDecimals(bag.sol)), bagSol: bag.sol } };
   const moved = dealtOdds !== undefined && dealtOdds !== odds.fairOdds;
   const shot = shots.find((s) => s.id === id);
   const [live, setLive] = useState<{ state: 'idle' | 'busy' | 'error'; msg?: string }>({ state: 'idle' });
   // same rounding as the stake line, so the buy matches what's shown
-  const liveSol = +Math.min(sized.stake.sol, MAX_LIVE_SOL).toFixed(bag.sol < 1 ? 4 : 3);
+  const liveSol = +Math.min(sized.stake.sol, MAX_LIVE_SOL).toFixed(stakeDecimals(bag.sol));
 
   const onDecide = async (d: 'take' | 'pass') => {
     if (mode === 'paper' || d === 'pass') return decide(day, sized, d, mode);

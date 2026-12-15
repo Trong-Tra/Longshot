@@ -8,7 +8,7 @@ export const MAX_LIVE_SOL = 0.5;
 
 export async function buyWithSol(mint: string, sol: number): Promise<{ signature: string }> {
   const lamports = Math.floor(Math.min(sol, MAX_LIVE_SOL) * 1e9);
-  if (lamports < 100_000) throw new Error('Stake too small to trade.');
+  if (lamports < 10_000) throw new Error('Stake too small to trade.');
 
   let requestId = '';
   const { signed } = await signWithWallet(async (taker) => {
