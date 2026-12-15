@@ -59,6 +59,11 @@ export async function cg<T = any>(
       await sleep(30_000);
       continue;
     }
+    // timeouts and server errors are usually transient
+    if ((res.status === 408 || res.status >= 500) && attempt < 3) {
+      await sleep(5_000 * (attempt + 1));
+      continue;
+    }
     const body = await res.json().catch(() => null);
     if (!res.ok) throw new Error(`${res.status} ${rel}: ${JSON.stringify(body).slice(0, 300)}`);
     writeFileSync(file, JSON.stringify({ url: rel, fetchedAt: new Date().toISOString(), body }));
