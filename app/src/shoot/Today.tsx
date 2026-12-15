@@ -234,11 +234,6 @@ export function ShotPanel({ day, odds, dealtOdds, onTwins }: { day: string; odds
               : 'Live needs the Android app with a Solana wallet.')}
         </T>
       ) : null}
-      {(mode === 'live' || shot?.txSig) && (
-        <T size={11} color={C.muted}>
-          Powered by Jupiter
-        </T>
-      )}
       {decided ? (
         shot?.mode === 'live' ? null : <ActionButton label="Undo" onPress={() => undo(id)} flex />
       ) : (
@@ -249,6 +244,9 @@ export function ShotPanel({ day, odds, dealtOdds, onTwins }: { day: string; odds
       )}
       <T size={11} color={C.muted} style={{ textAlign: 'center' }}>
         {decided ? 'Scored in 30 days.' : 'Swipe → take  ·  ← pass'}  ·  A price, not a pick.
+      </T>
+      <T size={11} color={C.muted} style={{ textAlign: 'center', opacity: 0.7 }}>
+        Powered by Jupiter
       </T>
     </View>
   );
