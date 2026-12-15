@@ -14,7 +14,9 @@ import { cors } from 'hono/cors';
 import { cg, callsMade } from '../../pipeline/cg.ts';
 import { deal, getBoard } from './board.ts';
 import { livePool, searchPools } from './live.ts';
-import { BAG_SOL, model, modelBuiltAt, odds, strip } from './model.ts';
+import { readFileSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { BAG_SOL, DATA, model, modelBuiltAt, odds, strip } from './model.ts';
 import { practice } from './practice.ts';
 import { isAddress, wallet } from './wallet.ts';
 
@@ -22,6 +24,11 @@ const app = new Hono();
 app.use('*', cors());
 
 app.get('/health', (c) => c.json({ ok: true, twins: model.twins.length, modelBuiltAt, cgCallsThisProcess: callsMade() }));
+
+// walk-forward backtest of the model (pipeline/backtest.ts), no lookahead
+const BACKTEST = join(DATA, 'backtest.json');
+const backtest = existsSync(BACKTEST) ? JSON.parse(readFileSync(BACKTEST, 'utf8')) : null;
+app.get('/backtest', (c) => (backtest ? c.json(backtest) : c.json({ error: 'no backtest yet' }, 404)));
 
 const userOf = (u: string | undefined) => (u && /^[\w-]{4,64}$/.test(u) ? u : 'anon');
 
