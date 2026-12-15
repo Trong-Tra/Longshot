@@ -1,13 +1,26 @@
 // Brand bar pinned above every tab: profile (wallet), logo, notifications.
 import { router } from 'expo-router';
+import * as WebBrowser from 'expo-web-browser';
 import type { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
+import Svg, { Circle, Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PressScale } from './anim';
 import { IconBell, IconProfile, Logo } from './icons';
 import { useNotes } from './notifications';
 import { C } from './theme';
 import { T } from './ui';
+
+export const DOCS_URL = 'https://longshot-docs.onrender.com';
+
+function IconHelp() {
+  return (
+    <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={C.text} strokeWidth={1.8} strokeLinecap="round">
+      <Path d="M9.2 9.3a2.9 2.9 0 0 1 5.6 1c0 1.9-2.8 2.4-2.8 4.2" />
+      <Circle cx="12" cy="18" r="0.6" fill={C.text} />
+    </Svg>
+  );
+}
 
 function RoundButton({ label, children, dot, onPress }: { label: string; children: ReactNode; dot?: boolean; onPress?: () => void }) {
   return (
@@ -36,18 +49,25 @@ export function AppHeader() {
         alignItems: 'center',
         justifyContent: 'space-between',
       }}>
-      <RoundButton label="Wallet" onPress={() => router.push('/wallet')}>
-        <IconProfile />
-      </RoundButton>
+      <View style={{ width: 96, flexDirection: 'row' }}>
+        <RoundButton label="Wallet" onPress={() => router.push('/wallet')}>
+          <IconProfile />
+        </RoundButton>
+      </View>
       <Pressable accessibilityRole="link" accessibilityLabel="Longshot home" onPress={() => router.navigate('/')} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44 }}>
         <Logo />
         <T bold size={20} style={{ letterSpacing: -0.4 }}>
           Longshot
         </T>
       </Pressable>
-      <RoundButton label="Notifications" dot={unread} onPress={() => router.push('/notifications')}>
-        <IconBell />
-      </RoundButton>
+      <View style={{ width: 96, flexDirection: 'row', justifyContent: 'flex-end', gap: 8 }}>
+        <RoundButton label="How it works" onPress={() => WebBrowser.openBrowserAsync(DOCS_URL, { toolbarColor: C.bg, controlsColor: C.accent })}>
+          <IconHelp />
+        </RoundButton>
+        <RoundButton label="Notifications" dot={unread} onPress={() => router.push('/notifications')}>
+          <IconBell />
+        </RoundButton>
+      </View>
     </View>
   );
 }
