@@ -1,7 +1,7 @@
 // Watch-only wallet: the user's public address, persisted. Balances come from /wallet/:address.
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSyncExternalStore } from 'react';
-import { useApi } from './api';
+import { get } from './api';
 
 export type WalletSummary = {
   address: string;
@@ -52,9 +52,48 @@ export async function setWalletAddress(a: string | null) {
   else await AsyncStorage.removeItem(KEY);
 }
 
+// One shared balance for the whole app, so Home, Assets and stake sizing always agree.
+type Summary = { forAddress: string | null; data?: WalletSummary; error?: string; loading: boolean };
+let summary: Summary = { forAddress: null, loading: false };
+const summaryListeners = new Set<() => void>();
+const emitSummary = () => summaryListeners.forEach((l) => l());
+
+export function reloadWallet() {
+  const a = address;
+  if (!a) {
+    summary = { forAddress: null, loading: false };
+    return emitSummary();
+  }
+  summary = { forAddress: a, data: summary.forAddress === a ? summary.data : undefined, loading: true };
+  emitSummary();
+  get<WalletSummary>(`/wallet/${a}`)
+    .then((data) => {
+      if (address === a) summary = { forAddress: a, data, loading: false }; // ignore answers for an old address
+    })
+    .catch((e) => {
+      if (address === a) summary = { forAddress: a, data: summary.data, error: String(e?.message ?? e), loading: false };
+    })
+    .finally(emitSummary);
+}
+
+function subscribeSummary(l: () => void) {
+  summaryListeners.add(l);
+  const unsub = subscribe(() => {
+    if (summary.forAddress !== address) reloadWallet(); // address changed (import, switch, stop watching)
+    l();
+  });
+  if (summary.forAddress !== address && loaded) reloadWallet();
+  return () => {
+    summaryListeners.delete(l);
+    unsub();
+  };
+}
+
 export function useWallet() {
   const addr = useWalletAddress();
-  return { address: addr, ...useApi<WalletSummary>(addr ? `/wallet/${addr}` : null) };
+  const s = useSyncExternalStore(subscribeSummary, () => summary);
+  const current: Summary = s.forAddress === addr ? s : { forAddress: addr, loading: !!addr };
+  return { address: addr, data: current.data, error: current.error, loading: current.loading, reload: reloadWallet };
 }
 
 export const DEMO_BAG_SOL = 25;

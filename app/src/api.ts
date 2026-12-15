@@ -2,7 +2,7 @@
 // API_URL: EXPO_PUBLIC_API_URL if set (e.g. the Render URL), otherwise the machine serving the dev bundle on :8788,
 // so the emulator and a phone on the same Wi-Fi both work without hard-coding an IP.
 import Constants from 'expo-constants';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 const devHost = Constants.expoConfig?.hostUri?.split(':')[0];
 export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? (devHost ? `http://${devHost}:8788` : 'http://10.0.2.2:8788');
@@ -125,12 +125,14 @@ export async function get<T>(path: string): Promise<T> {
 /** Minimal fetch hook: { data, error, loading, reload }. */
 export function useApi<T>(path: string | null) {
   const [state, setState] = useState<{ data?: T; error?: string; loading: boolean }>({ loading: !!path });
+  const latest = useRef(path);
+  latest.current = path;
   const load = useCallback(() => {
-    if (!path) return;
+    if (!path) return setState({ loading: false }); // nothing to load: drop the old result
     setState((s) => ({ ...s, loading: true, error: undefined }));
     get<T>(path)
-      .then((data) => setState({ data, loading: false }))
-      .catch((e) => setState({ error: String(e.message ?? e), loading: false }));
+      .then((data) => latest.current === path && setState({ data, loading: false })) // ignore answers for an old path
+      .catch((e) => latest.current === path && setState({ error: String(e.message ?? e), loading: false }));
   }, [path]);
   useEffect(load, [load]);
   return { ...state, reload: load };
