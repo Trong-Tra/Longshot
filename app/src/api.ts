@@ -100,10 +100,24 @@ export type MarketRow = {
   change7d: number;
 };
 
+const OFFLINE = "Can't reach Longshot. Check your connection and try again.";
+
 export async function get<T>(path: string): Promise<T> {
-  const res = await fetch(API_URL + path);
+  let res: Response;
+  try {
+    res = await fetch(API_URL + path);
+  } catch {
+    // one quiet retry: flaky mobile networks and a server waking from sleep
+    await new Promise((r) => setTimeout(r, 2500));
+    try {
+      res = await fetch(API_URL + path);
+    } catch {
+      throw new Error(OFFLINE);
+    }
+  }
   const body = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(body?.error ?? `HTTP ${res.status}`);
+  if (res.status >= 500) throw new Error('Longshot is waking up. Try again in a moment.');
+  if (!res.ok) throw new Error(body?.error ?? `Something went wrong (${res.status}).`);
   return body as T;
 }
 
