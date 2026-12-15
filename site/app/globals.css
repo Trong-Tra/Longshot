@@ -142,7 +142,7 @@ hr { border: 0; border-top: 1px solid var(--border); margin: 48px 0 8px; }
   .side { display: none; }
   .mobilenav {
     display: flex; gap: 8px; overflow-x: auto; position: sticky; top: var(--top); z-index: 10;
-    padding: 10px 18px; background: rgba(14, 15, 12, 0.94); border-bottom: 1px solid var(--border);
+    padding: 10px 18px; background: var(--bg); border-bottom: 1px solid var(--border);
     scrollbar-width: none;
   }
   .mobilenav::-webkit-scrollbar { display: none; }
@@ -153,11 +153,15 @@ hr { border: 0; border-top: 1px solid var(--border); margin: 48px 0 8px; }
   h1 { font-size: 34px; }
   .lede { font-size: 17px; }
   h2 { font-size: 24px; }
-  .tbl .row { grid-template-columns: 120px 1fr; }
+  .tbl .row { grid-template-columns: 1fr; }
+  .tbl .row > * { padding: 4px 16px; }
+  .tbl .row > :first-child { border-right: 0; padding-top: 12px; overflow-wrap: anywhere; }
+  .tbl .row > :last-child { padding-bottom: 12px; }
+  .tbl .head { padding: 14px 16px; }
   .bar { grid-template-columns: 96px 1fr 56px; }
   .flow { flex-direction: column; }
   .flow .box { min-width: 0; }
   .flow .arrow { width: 1px; height: 20px; }
   .flow .arrow::after { top: auto; bottom: 0; left: -4px; right: auto; border: 4px solid transparent; border-top: 6px solid var(--accent); border-bottom: 0; }
-  .formula code { font-size: 13px; }
+  .formula code { font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
 }

@@ -48,8 +48,11 @@ export function Sidebar({ groups }: { groups: NavGroup[] }) {
 export function MobileNav({ groups }: { groups: NavGroup[] }) {
   const items = groups.flatMap((g) => g.items);
   const active = useActive(items.map((i) => i.id));
+  // keep the active chip in view by scrolling the chip bar only; scrollIntoView would also move the page
   useEffect(() => {
-    document.querySelector(`.mobilenav a[href="#${active}"]`)?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+    const bar = document.querySelector<HTMLElement>('.mobilenav');
+    const chip = bar?.querySelector<HTMLElement>(`a[href="#${active}"]`);
+    if (bar && chip) bar.scrollTo({ left: chip.offsetLeft - bar.clientWidth / 2 + chip.clientWidth / 2, behavior: 'smooth' });
   }, [active]);
   return (
     <nav className="mobilenav" aria-label="Sections">
