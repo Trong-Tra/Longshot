@@ -85,16 +85,22 @@ app.get('/wallet/:address', async (c) => {
   return c.json(await wallet(address));
 });
 
+// majors for Home: ?page=N pages through coins by market cap (20 a page); ?ids=a,b returns just those (pinned)
 app.get('/market', async (c) => {
+  const ids = (c.req.query('ids') ?? '').split(',').filter((x) => /^[a-z0-9-]{1,64}$/.test(x)).slice(0, 50);
+  const page = Math.min(50, Math.max(1, Number(c.req.query('page') ?? 1) || 1));
   const rows = await cg(
     '/coins/markets',
-    { vs_currency: 'usd', ids: 'bitcoin,ethereum,solana,tether', price_change_percentage: '24h,7d' },
+    ids.length
+      ? { vs_currency: 'usd', ids: ids.join(','), price_change_percentage: '24h,7d' }
+      : { vs_currency: 'usd', order: 'market_cap_desc', per_page: 20, page, price_change_percentage: '24h,7d' },
     { ttlMs: 5 * 60_000 },
   );
   return c.json(
-    ['bitcoin', 'ethereum', 'solana', 'tether'].map((id) => rows.find((r: any) => r.id === id)).filter(Boolean).map((r: any) => ({
+    (rows as any[]).map((r) => ({
       id: r.id,
-      symbol: r.symbol.toUpperCase(),
+      symbol: String(r.symbol).toUpperCase(),
+      name: r.name,
       image: r.image,
       price: r.current_price,
       change24h: r.price_change_percentage_24h_in_currency,
