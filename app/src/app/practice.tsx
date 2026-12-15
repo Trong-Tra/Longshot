@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useRef, useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { Pressable, ScrollView, Share, View } from 'react-native';
 import Animated, { FadeInUp } from 'react-native-reanimated';
 
 import { useApi, type PracticeShot } from '@/api';
@@ -10,7 +10,7 @@ import { SwipeCard, type SwipeHandle } from '@/shoot/SwipeCard';
 import { PressScale } from '@/anim';
 import { Spaghetti } from '@/shoot/Spaghetti';
 import { calibration, decidePractice, resetPractice, userForecast, useShots, type Shot } from '@/shots';
-import { C, fmtMultiple } from '@/theme';
+import { C, fmtMultiple, fmtOdds } from '@/theme';
 import { Button, Card, ErrorState, Loading, T, TokenAvatar } from '@/ui';
 import { useUserId } from '@/user';
 import { useBag } from '@/wallet';
@@ -49,6 +49,24 @@ function Reveal({ p, decision }: { p: PracticeShot; decision: Shot['decision'] }
           {base.toFixed(3)}
         </T>{' '}
       </T>
+      <Pressable
+        accessibilityRole="button"
+        onPress={() =>
+          Share.share({
+            // resolved shots only, with the full outcome: no hype loop
+            message: [
+              `Longshot · $${p.symbol} at ${fmtOdds(p.fairOdds)} to hit 10x`,
+              `I ${decision === 'take' ? 'took' : 'passed on'} it. ${o.hit10x ? `It hit 10x on day ${Math.round(o.hitDay ?? 0)}.` : `Day 33: ${fmtMultiple(o.multiple)}.`}`,
+              `Of 100 twins: ${Math.round(p.probs['10x+'] * 100)} hit 10x, ${Math.round(p.probs.rekt * 100)} fell 80%+.`,
+              `My Brier ${yours.toFixed(3)} vs base rate ${base.toFixed(3)}. A price, not a pick.`,
+            ].join(String.fromCharCode(10)),
+          })
+        }
+        style={{ minHeight: 44, justifyContent: 'center' }}>
+        <T bold size={14} color={C.accent}>
+          Share this result
+        </T>
+      </Pressable>
     </Card>
     </Animated.View>
   );
