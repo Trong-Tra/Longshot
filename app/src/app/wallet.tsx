@@ -67,7 +67,10 @@ export default function WalletScreen() {
             </T>
           )}
           <T size={12} color={C.muted} style={{ textAlign: 'center' }}>
-            or paste an address
+            Also unlocks Live shots. Your wallet confirms every buy.
+          </T>
+          <T size={12} color={C.muted} style={{ textAlign: 'center', marginTop: 8 }}>
+            or paste an address (view only)
           </T>
         </View>
       )}

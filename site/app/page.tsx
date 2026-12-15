@@ -406,7 +406,8 @@ export default function Page() {
                 <b>Tiny stakes.</b> Quarter-Kelly, never more than 1% of the bag. A crowd of small, spread-out bets cannot move a pool the way a crowd of all-in bets can.
               </li>
               <li>
-                <b>Paper first.</b> Paper mode is the default; the score is the reward, not a pump.
+                <b>Paper first, Live by choice.</b> Paper is the default. Live buys through Jupiter, signed in your own wallet over Mobile Wallet Adapter, and
+                is capped at 1% of the bag and 0.5 SOL a shot.
               </li>
               <li>
                 <b>Share after, not before.</b> Only resolved shots can be shared. A shot is never broadcast while it can still be bought.
