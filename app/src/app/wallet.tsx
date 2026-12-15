@@ -13,6 +13,7 @@ export default function WalletScreen() {
   const [input, setInput] = useState('');
   const [connecting, setConnecting] = useState(false);
   const [connectError, setConnectError] = useState<string | null>(null);
+  const [connected, setConnected] = useState<string | null>(null);
   const valid = isSolanaAddress(input);
 
   return (
@@ -51,9 +52,12 @@ export default function WalletScreen() {
             onPress={async () => {
               setConnecting(true);
               setConnectError(null);
+              setConnected(null);
               try {
-                await setWalletAddress(await connectWallet());
-                router.back();
+                const address = await connectWallet();
+                await setWalletAddress(address);
+                setConnected(address);
+                if (router.canGoBack()) setTimeout(() => router.back(), 900);
               } catch (e) {
                 setConnectError(e instanceof Error ? e.message : String(e));
               } finally {
@@ -61,6 +65,11 @@ export default function WalletScreen() {
               }
             }}
           />
+          {connected && !connectError && (
+            <T size={12} color={C.accent} style={{ textAlign: 'center' }}>
+              Connected {shortAddress(connected)}. Live shots are on.
+            </T>
+          )}
           {connectError && (
             <T size={12} color={C.down}>
               {connectError}
