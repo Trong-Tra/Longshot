@@ -3,14 +3,13 @@ import { useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { useApi, type Deal, type MarketRow, type SearchResult } from '@/api';
+import { useApi, type Deal, type SearchResult } from '@/api';
+import { CoinList } from '@/CoinList';
 import { IconSearch, Sparkline } from '@/icons';
 import { C, changeColor, F, fmtOdds, fmtPct, fmtUsd } from '@/theme';
 import { ErrorState, Loading, T } from '@/ui';
 import { useUserId } from '@/user';
 import { useWallet } from '@/wallet';
-
-const GLYPH: Record<string, string> = { BTC: '₿', ETH: 'Ξ', SOL: '◎', USDT: '$' };
 
 function InsightsCard({ deal }: { deal?: Deal }) {
   const [tab, setTab] = useState<'insights' | 'highlight'>('insights');
@@ -73,7 +72,7 @@ function InsightsCard({ deal }: { deal?: Deal }) {
 }
 
 export default function Home() {
-  const market = useApi<MarketRow[]>('/market');
+  const [reloadKey, setReloadKey] = useState(0);
   const user = useUserId();
   const wallet = useWallet();
   const today = useApi<Deal>(user ? `/deal?user=${user}` : null);
@@ -89,9 +88,9 @@ export default function Home() {
         refreshControl={
           <RefreshControl
             tintColor={C.accent}
-            refreshing={market.loading}
+            refreshing={false}
             onRefresh={() => {
-              market.reload();
+              setReloadKey((k) => k + 1);
               today.reload();
             }}
           />
@@ -203,43 +202,16 @@ export default function Home() {
               </Pressable>
             ))}
             <View style={{ flex: 1 }} />
-            <T size={12} color={C.muted} style={{ width: 64, textAlign: 'right' }}>
+            <T size={12} color={C.muted} style={{ width: 60, textAlign: 'right' }}>
               24h
             </T>
-            <T size={12} color={C.muted} style={{ width: 64, textAlign: 'right' }}>
+            <T size={12} color={C.muted} style={{ width: 60, textAlign: 'right' }}>
               7d
             </T>
+            <View style={{ width: 32 }} />
           </View>
 
-          {market.error && <ErrorState message={market.error} onRetry={market.reload} />}
-          {!market.data && market.loading && <Loading />}
-          {filter === 'pinned' ? (
-            <T color={C.muted} size={13} style={{ paddingVertical: 16 }}>
-              Pin tokens from search to keep them here.
-            </T>
-          ) : (
-            market.data?.map((r) => (
-              <View key={r.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, height: 52, borderBottomWidth: 1, borderBottomColor: C.border }}>
-                <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: C.border, alignItems: 'center', justifyContent: 'center' }}>
-                  <T bold size={12}>
-                    {GLYPH[r.symbol] ?? r.symbol[0]}
-                  </T>
-                </View>
-                <View style={{ flex: 1 }}>
-                  <T bold>{r.symbol}</T>
-                  <T mono size={12} color={C.muted}>
-                    {fmtUsd(r.price)}
-                  </T>
-                </View>
-                <T mono size={13} color={changeColor(r.change24h)} style={{ width: 64, textAlign: 'right' }}>
-                  {fmtPct(r.change24h)}
-                </T>
-                <T mono size={13} color={changeColor(r.change7d)} style={{ width: 64, textAlign: 'right' }}>
-                  {fmtPct(r.change7d)}
-                </T>
-              </View>
-            ))
-          )}
+          <CoinList filter={filter} reloadKey={reloadKey} />
         </View>
       </ScrollView>
     </SafeAreaView>
