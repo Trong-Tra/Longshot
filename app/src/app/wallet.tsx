@@ -4,12 +4,15 @@ import { ScrollView, TextInput, View } from 'react-native';
 
 import { C, F, fmtUsd } from '@/theme';
 import { Button, Card, T } from '@/ui';
+import { connectWallet, mwaAvailable } from '@/mwa';
 import { isSolanaAddress, setWalletAddress, shortAddress, useWallet } from '@/wallet';
 
 /** Import a wallet by its public address (watch-only). */
 export default function WalletScreen() {
   const w = useWallet();
   const [input, setInput] = useState('');
+  const [connecting, setConnecting] = useState(false);
+  const [connectError, setConnectError] = useState<string | null>(null);
   const valid = isSolanaAddress(input);
 
   return (
@@ -39,6 +42,35 @@ export default function WalletScreen() {
           Paste a Solana public address. Read-only: no keys, no signing.
         </T>
       </View>
+
+      {mwaAvailable && (
+        <View style={{ gap: 8 }}>
+          <Button
+            label={connecting ? 'Opening wallet…' : 'Connect wallet app'}
+            disabled={connecting}
+            onPress={async () => {
+              setConnecting(true);
+              setConnectError(null);
+              try {
+                await setWalletAddress(await connectWallet());
+                router.back();
+              } catch (e) {
+                setConnectError(e instanceof Error ? e.message : String(e));
+              } finally {
+                setConnecting(false);
+              }
+            }}
+          />
+          {connectError && (
+            <T size={12} color={C.down}>
+              {connectError}
+            </T>
+          )}
+          <T size={12} color={C.muted} style={{ textAlign: 'center' }}>
+            or paste an address
+          </T>
+        </View>
+      )}
 
       <TextInput
         value={input}
