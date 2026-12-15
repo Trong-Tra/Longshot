@@ -218,7 +218,9 @@ export function ShotPanel({ day, odds, dealtOdds, onTwins }: { day: string; odds
         <T size={12} color={live.state === 'error' ? C.down : C.muted}>
           {live.msg ??
             (mwaAvailable
-              ? `Take buys ${liveSol > 0 ? `${liveSol} SOL of $${odds.pool.symbol}` : 'nothing (no edge)'} via Jupiter. Your wallet confirms.`
+              ? liveSol > 0
+                ? `Take buys ${liveSol} SOL of $${odds.pool.symbol} via Jupiter. Your wallet confirms.`
+                : 'No edge here, so Live has nothing to buy.'
               : 'Live needs the Android app with a Solana wallet.')}
         </T>
       ) : null}
