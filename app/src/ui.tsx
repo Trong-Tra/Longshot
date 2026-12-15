@@ -168,3 +168,12 @@ export function TokenAvatar({ symbol, size = 44, color = C.accent }: { symbol: s
     </View>
   );
 }
+
+/** CoinGecko attribution, required on every screen that shows their data. */
+export function DataCredit() {
+  return (
+    <T size={10} color={C.muted} style={{ textAlign: 'center', opacity: 0.7, letterSpacing: 0.3 }}>
+      Data by CoinGecko API
+    </T>
+  );
+}

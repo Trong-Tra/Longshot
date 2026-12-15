@@ -6,7 +6,7 @@ import { useApi, type PoolOdds } from '@/api';
 import { ShotPanel } from '@/shoot/Today';
 import { TwinsView } from '@/shoot/Twins';
 import { C } from '@/theme';
-import { ErrorState, Loading, Segmented } from '@/ui';
+import { DataCredit, ErrorState, Loading, Segmented } from '@/ui';
 
 /** Price any pool: reached from search or the Market board. */
 export default function PoolScreen() {
@@ -35,6 +35,7 @@ export default function PoolScreen() {
       ) : (
         <TwinsView poolAddress={address} />
       )}
+      <DataCredit />
     </ScrollView>
   );
 }

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { ScrollView, TextInput, View } from 'react-native';
 
 import { C, F, fmtUsd } from '@/theme';
-import { Button, Card, T } from '@/ui';
+import { Button, Card, DataCredit, T } from '@/ui';
 import { connectWallet, mwaAvailable } from '@/mwa';
 import { isSolanaAddress, setWalletAddress, shortAddress, useWallet } from '@/wallet';
 
@@ -105,6 +105,7 @@ export default function WalletScreen() {
           router.back();
         }}
       />
+      <DataCredit />
     </ScrollView>
   );
 }

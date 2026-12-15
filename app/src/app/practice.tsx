@@ -11,7 +11,7 @@ import { PressScale } from '@/anim';
 import { Spaghetti } from '@/shoot/Spaghetti';
 import { calibration, decidePractice, resetPractice, userForecast, useShots, type Shot } from '@/shots';
 import { C, fmtMultiple, fmtOdds } from '@/theme';
-import { Button, Card, ErrorState, Loading, T, TokenAvatar } from '@/ui';
+import { Button, Card, DataCredit, ErrorState, Loading, T, TokenAvatar } from '@/ui';
 import { useUserId } from '@/user';
 import { useBag } from '@/wallet';
 
@@ -171,6 +171,7 @@ export default function Practice() {
           )}
         </>
       )}
+      <DataCredit />
     </ScrollView>
   );
 }
