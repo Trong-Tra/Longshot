@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useApi, type Backtest } from '@/api';
 import { C } from '@/theme';
-import { Label, T } from '@/ui';
+import { T } from '@/ui';
 
 function Bars({ rows }: { rows: { label: string; value: number; color: string }[] }) {
   const max = Math.max(...rows.map((r) => r.value), 1e-9);
@@ -35,12 +35,6 @@ export function TrackRecord() {
 
   return (
     <Animated.View entering={FadeInDown.delay(200).duration(350)} style={{ backgroundColor: C.surface, borderRadius: 20, padding: 16, gap: 14 }}>
-      <View style={{ gap: 2 }}>
-        <Label>Does it work?</Label>
-        <T size={13} color={C.muted}>
-          Tested blind on {data.tested.toLocaleString('en-US')} later tokens it never saw.
-        </T>
-      </View>
       <View style={{ gap: 6 }}>
         <T bold size={14}>
           Hit 10×

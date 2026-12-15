@@ -74,10 +74,6 @@ export function TwinsView({ poolAddress }: { poolAddress: string }) {
       </View>
 
       <TrackRecord />
-
-      <T size={11} color={C.muted}>
-        Dead pools counted. Delisted rugs may be missing, so odds lean optimistic.
-      </T>
     </View>
   );
 }
