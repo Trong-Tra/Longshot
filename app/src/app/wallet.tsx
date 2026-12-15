@@ -6,9 +6,10 @@ import { C, F, fmtUsd } from '@/theme';
 import { Button, Card, DataCredit, T } from '@/ui';
 import { connectWallet, mwaAvailable } from '@/mwa';
 import { isSolanaAddress, setWalletAddress, shortAddress, useWallet } from '@/wallet';
+import { withSheet } from '@/Sheet';
 
 /** Import a wallet by its public address (watch-only). */
-export default function WalletScreen() {
+function WalletScreen() {
   const w = useWallet();
   const [input, setInput] = useState('');
   const [connecting, setConnecting] = useState(false);
@@ -121,3 +122,5 @@ export default function WalletScreen() {
     </ScrollView>
   );
 }
+
+export default withSheet('Wallet', WalletScreen);

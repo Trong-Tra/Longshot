@@ -6,10 +6,11 @@ import { IconBell } from '@/icons';
 import { markSeen, useNotes } from '@/notifications';
 import { C } from '@/theme';
 import { T } from '@/ui';
+import { withSheet } from '@/Sheet';
 
 const TONE = { accent: C.accent, up: C.up, down: C.down, muted: C.flat };
 
-export default function Notifications() {
+function Notifications() {
   const { notes, seenAt } = useNotes();
   // the seen mark from when the screen opened, so new items stay highlighted while you look
   const [openedSeen] = useState(seenAt);
@@ -51,3 +52,5 @@ export default function Notifications() {
     </ScrollView>
   );
 }
+
+export default withSheet('Notifications', Notifications);

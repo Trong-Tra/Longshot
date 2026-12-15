@@ -5,6 +5,7 @@ import { IconHistory } from '@/AppHeader';
 import { useShots, type Shot } from '@/shots';
 import { C, fmtMultiple } from '@/theme';
 import { T } from '@/ui';
+import { withSheet } from '@/Sheet';
 
 const shortDate = (day: string) => new Date(`${day}T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
 
@@ -47,7 +48,7 @@ function Row({ s }: { s: Shot }) {
   );
 }
 
-export default function History() {
+function History() {
   const resolved = useShots()
     .filter((s) => s.resolved)
     .sort((a, b) => (b.resolved!.at > a.resolved!.at ? 1 : -1));
@@ -99,3 +100,5 @@ export default function History() {
     </ScrollView>
   );
 }
+
+export default withSheet('History', History);
