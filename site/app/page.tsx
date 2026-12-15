@@ -455,6 +455,12 @@ export default function Page() {
               </a>
             </p>
           </section>
+          <p className="muted" style={{ marginTop: 64, fontSize: 13 }}>
+            Data by{' '}
+            <a className="accent" href="https://www.coingecko.com/en/api">
+              CoinGecko API
+            </a>
+          </p>
         </main>
 
         <Toc groups={GROUPS} />
