@@ -19,6 +19,7 @@ export type Shot = {
   stakeSol: number;
   decidedAt: string;
   resolvesAt: string;
+  txSig?: string; // live shots: the swap's transaction signature
   resolved?: { multiple: number; realized: number; hit10x: boolean; bucket: Bucket; at: string };
 };
 
@@ -55,7 +56,7 @@ function upsert(shot: Shot) {
   return persist();
 }
 
-export function decide(day: string, o: PoolOdds, decision: Shot['decision'], mode: Shot['mode']) {
+export function decide(day: string, o: PoolOdds, decision: Shot['decision'], mode: Shot['mode'], txSig?: string) {
   const now = new Date();
   return upsert({
     id: `${day}:${o.pool.address}`,
@@ -72,6 +73,7 @@ export function decide(day: string, o: PoolOdds, decision: Shot['decision'], mod
     stakeSol: decision === 'take' ? o.stake.sol : 0,
     decidedAt: now.toISOString(),
     resolvesAt: new Date(now.getTime() + RESOLVE_DAYS * 86_400_000).toISOString(),
+    ...(txSig ? { txSig } : {}),
   });
 }
 

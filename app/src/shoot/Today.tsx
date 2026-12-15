@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { Linking, Pressable, ScrollView, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 /** Rubber stamp: starts big and faint, slams down once, no bounce. */
@@ -18,7 +18,9 @@ function StampIn({ decided }: { decided: 'take' | 'pass' }) {
 }
 import type { Deal, PoolOdds, Probs } from '@/api';
 import { PressScale, useCountUp } from '@/anim';
+import { mwaAvailable } from '@/mwa';
 import { decide, undo, useShots, type Shot } from '@/shots';
+import { buyWithSol, MAX_LIVE_SOL } from '@/swap';
 import { bucketColor, C, changeColor, fmtOdds, fmtPct } from '@/theme';
 import { Card, T, TokenAvatar } from '@/ui';
 import { useBag } from '@/wallet';
@@ -177,6 +179,23 @@ export function ShotPanel({ day, odds, dealtOdds, onTwins }: { day: string; odds
   const decided = shots.find((s) => s.id === id)?.decision;
   const sized = { ...odds, stake: { ...odds.stake, sol: +(odds.stake.fraction * bag.sol).toFixed(4), bagSol: bag.sol } };
   const moved = dealtOdds !== undefined && dealtOdds !== odds.fairOdds;
+  const shot = shots.find((s) => s.id === id);
+  const [live, setLive] = useState<{ state: 'idle' | 'busy' | 'error'; msg?: string }>({ state: 'idle' });
+  const liveSol = Math.min(sized.stake.sol, MAX_LIVE_SOL);
+
+  const onDecide = async (d: 'take' | 'pass') => {
+    if (mode === 'paper' || d === 'pass') return decide(day, sized, d, mode);
+    if (!odds.pool.baseToken) return setLive({ state: 'error', msg: 'This pool has no token to buy.' });
+    if (liveSol <= 0) return setLive({ state: 'error', msg: 'No edge here, so Longshot won’t size a buy.' });
+    setLive({ state: 'busy', msg: 'Confirm in your wallet…' });
+    try {
+      const { signature } = await buyWithSol(odds.pool.baseToken, liveSol);
+      await decide(day, { ...sized, stake: { ...sized.stake, sol: liveSol } }, 'take', 'live', signature);
+      setLive({ state: 'idle' });
+    } catch (e) {
+      setLive({ state: 'error', msg: e instanceof Error ? e.message : String(e) });
+    }
+  };
 
   return (
     <View style={{ gap: 12 }}>
@@ -187,17 +206,24 @@ export function ShotPanel({ day, odds, dealtOdds, onTwins }: { day: string; odds
           </T>
         </View>
       )}
-      <SwipeCard ref={card} disabled={!!decided} onDecide={(d) => decide(day, sized, d, 'paper')}>
+      <SwipeCard ref={card} disabled={!!decided || live.state === 'busy'} onDecide={onDecide}>
         <OddsCard odds={odds} onTwins={onTwins} decided={decided} />
       </SwipeCard>
       <StakeLine fraction={odds.stake.fraction} mode={mode} setMode={setMode} />
-      {mode === 'live' && (
-        <T size={12} color={C.muted}>
-          Live soon. Capped so Longshot never becomes the crowd.
+      {shot?.txSig ? (
+        <T size={12} color={C.accent} onPress={() => Linking.openURL(`https://solscan.io/tx/${shot.txSig}`)}>
+          Bought {shot.stakeSol} SOL of ${odds.pool.symbol} · view transaction ↗
         </T>
-      )}
+      ) : mode === 'live' && !decided ? (
+        <T size={12} color={live.state === 'error' ? C.down : C.muted}>
+          {live.msg ??
+            (mwaAvailable
+              ? `Take buys ${liveSol > 0 ? `${liveSol} SOL of $${odds.pool.symbol}` : 'nothing (no edge)'} via Jupiter. Your wallet confirms.`
+              : 'Live needs the Android app with a Solana wallet.')}
+        </T>
+      ) : null}
       {decided ? (
-        <ActionButton label="Undo" onPress={() => undo(id)} flex />
+        shot?.mode === 'live' ? null : <ActionButton label="Undo" onPress={() => undo(id)} flex />
       ) : (
         <View style={{ flexDirection: 'row', gap: 10 }}>
           <ActionButton label="Pass" onPress={() => card.current?.fling('pass')} />
