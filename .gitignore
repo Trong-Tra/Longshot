@@ -6,3 +6,4 @@ data/cache/
 data/today/
 *.local.md
 data/board/
+dist/
