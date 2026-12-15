@@ -169,6 +169,15 @@ function ActionButton({ label, primary, onPress, flex }: { label: string; primar
   );
 }
 
+/** Wallet and swap errors in plain words. */
+function friendly(e: unknown) {
+  const m = e instanceof Error ? e.message : String(e);
+  if (/no installed wallet|ERROR_WALLET_NOT_FOUND/i.test(m)) return 'Install a Solana wallet (Phantom, Solflare) to go Live.';
+  if (/cancel|declin|reject|not sign/i.test(m)) return 'Cancelled in your wallet. Nothing was bought.';
+  if (/insufficient|balance/i.test(m)) return 'Not enough SOL in this wallet for the stake plus fees.';
+  return m;
+}
+
 /** A priced pool you can swipe or tap to Take / Pass. Used for your dealt shot and any searched pool. */
 export function ShotPanel({ day, odds, dealtOdds, onTwins }: { day: string; odds: PoolOdds; dealtOdds?: number; onTwins?: () => void }) {
   const [mode, setMode] = useState<Shot['mode']>('paper');
@@ -193,7 +202,7 @@ export function ShotPanel({ day, odds, dealtOdds, onTwins }: { day: string; odds
       await decide(day, { ...sized, stake: { ...sized.stake, sol: liveSol } }, 'take', 'live', signature);
       setLive({ state: 'idle' });
     } catch (e) {
-      setLive({ state: 'error', msg: e instanceof Error ? e.message : String(e) });
+      setLive({ state: 'error', msg: friendly(e) });
     }
   };
 
@@ -224,6 +233,11 @@ export function ShotPanel({ day, odds, dealtOdds, onTwins }: { day: string; odds
               : 'Live needs the Android app with a Solana wallet.')}
         </T>
       ) : null}
+      {(mode === 'live' || shot?.txSig) && (
+        <T size={11} color={C.muted}>
+          Powered by Jupiter
+        </T>
+      )}
       {decided ? (
         shot?.mode === 'live' ? null : <ActionButton label="Undo" onPress={() => undo(id)} flex />
       ) : (
