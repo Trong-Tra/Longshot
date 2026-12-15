@@ -34,7 +34,8 @@ open(f, "w").write(s)
 PY
 
 export LONGSHOT_KEYSTORE="$KEYDIR/longshot-release.keystore" LONGSHOT_STORE_PASSWORD LONGSHOT_KEY_ALIAS
-cd android && ./gradlew --quiet assembleRelease
+# arm64 only: Seeker and modern phones; keeps the APK about a third of the size
+cd android && ./gradlew --quiet assembleRelease -PreactNativeArchitectures=arm64-v8a
 mkdir -p "$ROOT/dist"
 cp app/build/outputs/apk/release/app-release.apk "$ROOT/dist/longshot.apk"
 echo "built $ROOT/dist/longshot.apk"
