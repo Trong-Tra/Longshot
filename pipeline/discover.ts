@@ -7,6 +7,8 @@ import { writeFileSync, existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { cg, callsMade, BudgetExceeded, PLAN, pool } from './cg.ts';
 
+// windows are relative ("hours ago"), so cached answers go stale: refetch after this long
+const REFRESH_MS = Number(process.env.REFRESH_HOURS ?? 24) * 3_600_000;
 const MIN_AGE_DAYS = 34; // need day 3 -> day 33, plus a day of slack
 const MAX_AGE_DAYS = Number(process.env.MAX_AGE_DAYS ?? (PLAN === 'pro' ? 180 : 175));
 const WINDOW_H = 6;
@@ -102,7 +104,7 @@ async function sweepMegafilter() {
         pool_created_hour_max: h + WINDOW_H,
         sort: 'pool_created_at_desc',
         page,
-      });
+      }, { ttlMs: REFRESH_MS });
       ingest(r.data, 'megafilter');
       if ((r.data?.length ?? 0) < 20) break;
     }
