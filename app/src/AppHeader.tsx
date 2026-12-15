@@ -5,6 +5,7 @@ import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PressScale } from './anim';
 import { IconBell, IconProfile, Logo } from './icons';
+import { useNotes } from './notifications';
 import { C } from './theme';
 import { T } from './ui';
 
@@ -23,6 +24,7 @@ function RoundButton({ label, children, dot, onPress }: { label: string; childre
 
 export function AppHeader() {
   const insets = useSafeAreaInsets();
+  const { unread } = useNotes();
   return (
     <View
       style={{
@@ -43,7 +45,7 @@ export function AppHeader() {
           Longshot
         </T>
       </Pressable>
-      <RoundButton label="Notifications" dot>
+      <RoundButton label="Notifications" dot={unread} onPress={() => router.push('/notifications')}>
         <IconBell />
       </RoundButton>
     </View>
